@@ -7,7 +7,7 @@ const SCENE_W = 96;
 const SCENE_H = 60;
 const sceneBgCache = new Map();
 
-// 7 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
+// 11 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
 const STARTER_SCENES = [
   { id: 'scene-countryside', name: 'Countryside', emoji: '🌻', desc: 'Sunny rolling hills, red barn & flowers' },
   { id: 'scene-buildingsite', name: 'Building Site', emoji: '🏗️', desc: 'Yellow crane, dirt mounds & brick wall' },
@@ -15,7 +15,11 @@ const STARTER_SCENES = [
   { id: 'scene-cafe', name: 'Cosy Cafe', emoji: '☕', desc: 'Warm wooden cafe with awning & counter' },
   { id: 'scene-mario', name: "Mario's World", emoji: '🍄', desc: 'Blue sky, green pipes, bricks & ? blocks' },
   { id: 'scene-sonic', name: "Sonic's Green Hill", emoji: '💨', desc: 'Checkered cliffs, palm trees & ocean' },
-  { id: 'scene-minecraft', name: 'Minecraft Night Forest', emoji: '🌲', desc: 'Blocky night trees, square moon & torches' }
+  { id: 'scene-minecraft', name: 'Minecraft Night Forest', emoji: '🌲', desc: 'Blocky night trees, square moon & torches' },
+  { id: 'scene-garden', name: 'Garden', emoji: '🌷', desc: 'Picket fence, shed, flowerbeds, pond & butterflies' },
+  { id: 'scene-musicshow', name: 'Music Show', emoji: '🎸', desc: 'Concert stage, spotlights, speakers & crowd' },
+  { id: 'scene-bowserscastle', name: "Bowser's Castle", emoji: '🔥', desc: 'Volcanic fortress, spiked towers, bridge & lava moat' },
+  { id: 'scene-mansion', name: 'Minecraft Woodland Mansion', emoji: '🏚️', desc: 'Oak pillars, birch walls, bookshelf, banner & carpet' }
 ];
 
 function pxRect(ctx, x, y, w, h, color) {
@@ -303,7 +307,7 @@ function getSceneBackgroundCanvas(sceneId) {
       pxRect(ctx, rx, 35, 4, 4, '#facc15');
       pxRect(ctx, rx + 1, 36, 2, 2, '#0284c7');
     });
-  } else {
+  } else if (sceneId === 'scene-minecraft') {
     // Minecraft Nighttime Forest
     pxRect(ctx, 0, 0, 96, 44, '#0f172a');
     pxRect(ctx, 0, 32, 96, 12, '#1e293b');
@@ -341,6 +345,566 @@ function getSceneBackgroundCanvas(sceneId) {
     pxRect(ctx, 47, 39, 2, 6, '#78350f');
     pxRect(ctx, 47, 37, 2, 2, '#f97316');
     pxRect(ctx, 47, 36, 2, 1, '#fef08a');
+  } else if (sceneId === 'scene-garden') {
+    // Sunny sky gradient
+    pxRect(ctx, 0, 0, 96, 11, '#38bdf8');
+    pxRect(ctx, 0, 11, 96, 11, '#7dd3fc');
+    pxRect(ctx, 0, 22, 96, 13, '#bae6fd');
+    // Warm sun & gentle rays
+    pxCircle(ctx, 13, 9, 5, '#fde047');
+    pxCircle(ctx, 13, 9, 3, '#fef9c3');
+    pxRect(ctx, 13, 2, 1, 2, '#fef08a');
+    pxRect(ctx, 13, 15, 1, 2, '#fef08a');
+    pxRect(ctx, 6, 9, 2, 1, '#fef08a');
+    pxRect(ctx, 19, 9, 2, 1, '#fef08a');
+    // Fluffy clouds
+    pxCloud(ctx, 30, 5, 1, '#ffffff', '#e0f2fe');
+    pxCloud(ctx, 56, 7, 1, '#ffffff', '#e0f2fe');
+    // Soft leafy garden hedges peeking over the fence
+    [[6, 27, 7, '#15803d', '#22c55e'], [18, 28, 6, '#16a34a', '#4ade80'], [31, 27, 7, '#15803d', '#22c55e'], [45, 28, 6, '#16a34a', '#4ade80'], [58, 27, 7, '#15803d', '#22c55e'], [91, 27, 6, '#15803d', '#22c55e']].forEach(([bx, by, r, c1, c2]) => {
+      pxCircle(ctx, bx, by, r, c1);
+      pxCircle(ctx, bx - 1, by - 2, Math.max(2, r - 3), c2);
+    });
+    // Wooden garden shed on right
+    for (let row = 0; row < 7; row++) {
+      const rw = 6 + row * 3;
+      const rx = 78 - Math.floor(rw / 2);
+      pxRect(ctx, rx, 13 + row, rw, 1, row === 6 ? '#451a03' : (row % 2 === 0 ? '#78350f' : '#92400e'));
+    }
+    pxRect(ctx, 68, 20, 20, 15, '#b45309');
+    pxRect(ctx, 68, 20, 2, 15, '#d97706');
+    for (let y = 22; y < 35; y += 3) pxRect(ctx, 68, y, 20, 1, '#92400e');
+    // Shed door & window
+    pxRect(ctx, 71, 24, 7, 11, '#78350f');
+    pxRect(ctx, 72, 25, 5, 10, '#a16207');
+    pxRect(ctx, 72, 29, 5, 1, '#78350f');
+    pxRect(ctx, 76, 30, 1, 1, '#fde047');
+    pxRect(ctx, 80, 23, 6, 6, '#fef3c7');
+    pxRect(ctx, 81, 24, 4, 4, '#7dd3fc');
+    pxRect(ctx, 81, 24, 2, 1, '#ffffff');
+    pxRect(ctx, 82, 24, 1, 4, '#fef3c7');
+    pxRect(ctx, 81, 26, 4, 1, '#fef3c7');
+    // White picket fence
+    pxRect(ctx, 0, 29, 68, 1, '#cbd5e1');
+    pxRect(ctx, 0, 33, 68, 1, '#cbd5e1');
+    pxRect(ctx, 88, 29, 8, 1, '#cbd5e1');
+    pxRect(ctx, 88, 33, 8, 1, '#cbd5e1');
+    for (let x = 1; x <= 65; x += 5) {
+      pxRect(ctx, x + 1, 26, 1, 1, '#ffffff');
+      pxRect(ctx, x, 27, 3, 8, '#ffffff');
+      pxRect(ctx, x + 2, 27, 1, 8, '#cbd5e1');
+    }
+    for (let x = 89; x <= 95; x += 5) {
+      pxRect(ctx, x + 1, 26, 1, 1, '#ffffff');
+      pxRect(ctx, x, 27, 3, 8, '#ffffff');
+      pxRect(ctx, x + 2, 27, 1, 8, '#cbd5e1');
+    }
+    // Lush lawn
+    pxRect(ctx, 0, 35, 96, 6, '#4ade80');
+    pxRect(ctx, 0, 41, 96, 8, '#22c55e');
+    pxRect(ctx, 0, 49, 96, 11, '#16a34a');
+    // Crisp lawn grass tufts
+    [[14, 42], [35, 44], [52, 41], [63, 47], [40, 52], [58, 55], [31, 40], [74, 43]].forEach(([gx, gy]) => {
+      pxRect(ctx, gx, gy, 1, 2, '#15803d');
+      pxRect(ctx, gx + 1, gy + 1, 1, 1, '#86efac');
+    });
+    // Back flowerbed along the picket fence
+    pxRect(ctx, 0, 35, 66, 4, '#78350f');
+    pxRect(ctx, 0, 35, 66, 1, '#5c3a21');
+    [
+      [3, '#ef4444'], [8, '#fde047'], [13, '#f472b6'], [19, '#a855f7'],
+      [25, '#fb923c'], [31, '#3b82f6'], [37, '#ef4444'], [43, '#fde047'],
+      [49, '#f472b6'], [55, '#a855f7'], [61, '#fb923c']
+    ].forEach(([fx, col], idx) => {
+      const fy = 33 + (idx % 2);
+      pxRect(ctx, fx, fy + 2, 2, 2, '#15803d');
+      pxRect(ctx, fx, fy, 2, 2, col);
+      pxRect(ctx, fx + 1, fy, 1, 1, idx % 3 === 0 ? '#fef9c3' : col);
+    });
+    // Winding stepping stones leading to shed
+    [
+      [41, 56, 8, 3], [46, 51, 7, 3], [52, 47, 7, 3],
+      [58, 43, 6, 2], [65, 39, 6, 2], [71, 36, 5, 2]
+    ].forEach(([sx, sy, sw, sh]) => {
+      pxRect(ctx, sx, sy + sh, sw, 1, '#15803d');
+      pxRect(ctx, sx, sy, sw, sh, '#94a3b8');
+      pxRect(ctx, sx + 1, sy, sw - 2, 1, '#e2e8f0');
+    });
+    // Small garden pond with lily pads on bottom-left
+    for (let dy = -6; dy <= 6; dy++) {
+      for (let dx = -13; dx <= 13; dx++) {
+        const d = (dx * dx) / (13 * 13) + (dy * dy) / (6 * 6);
+        if (d <= 1.18 && d > 0.92) {
+          pxRect(ctx, 21 + dx, 50 + dy, 1, 1, ((dx + dy) & 1) ? '#94a3b8' : '#64748b');
+        } else if (d <= 0.92) {
+          pxRect(ctx, 21 + dx, 50 + dy, 1, 1, d < 0.45 ? '#0284c7' : '#38bdf8');
+        }
+      }
+    }
+    // Pond water glints
+    pxRect(ctx, 13, 48, 3, 1, '#bae6fd');
+    pxRect(ctx, 26, 52, 3, 1, '#bae6fd');
+    // Lily pads & pink lotus bloom
+    [[14, 51], [21, 48], [26, 50]].forEach(([lx, ly], i) => {
+      pxRect(ctx, lx, ly, 4, 2, '#15803d');
+      pxRect(ctx, lx + 1, ly, 2, 1, '#22c55e');
+      pxRect(ctx, lx + 3, ly, 1, 1, '#0284c7'); // lily pad notch
+      if (i === 1) {
+        pxRect(ctx, lx + 1, ly - 1, 2, 2, '#f472b6');
+        pxRect(ctx, lx + 1, ly - 1, 1, 1, '#fef08a');
+      }
+    });
+    // Foreground right flowerbed & bottom-left flowers
+    pxRect(ctx, 67, 48, 29, 12, '#78350f');
+    pxRect(ctx, 69, 46, 27, 3, '#78350f');
+    pxRect(ctx, 67, 48, 2, 12, '#5c3a21');
+    [
+      [70, 46, '#ef4444'], [75, 45, '#fde047'], [80, 47, '#f472b6'], [86, 45, '#a855f7'], [91, 47, '#fb923c'],
+      [72, 52, '#ffffff'], [78, 53, '#ef4444'], [84, 51, '#fde047'], [89, 53, '#f472b6'], [93, 55, '#a855f7'],
+      [2, 55, '#fde047'], [6, 56, '#f472b6']
+    ].forEach(([fx, fy, col]) => {
+      pxRect(ctx, fx, fy + 2, 2, 2, '#15803d');
+      pxRect(ctx, fx + 1, fy + 1, 1, 2, '#22c55e');
+      pxRect(ctx, fx, fy, 3, 2, col);
+      pxRect(ctx, fx + 1, fy, 1, 1, '#fef9c3');
+    });
+    // Fluttering butterflies
+    [
+      [25, 16, '#f97316', '#fde047'],
+      [48, 15, '#c084fc', '#f472b6'],
+      [81, 41, '#38bdf8', '#fef08a']
+    ].forEach(([bx, by, c1, c2]) => {
+      pxRect(ctx, bx, by, 2, 2, c1);
+      pxRect(ctx, bx + 3, by, 2, 2, c1);
+      pxRect(ctx, bx + 1, by + 1, 1, 2, c2);
+      pxRect(ctx, bx + 3, by + 1, 1, 2, c2);
+      pxRect(ctx, bx + 2, by, 1, 3, '#1e293b');
+    });
+  } else if (sceneId === 'scene-musicshow') {
+    // Dark concert arena backdrop
+    pxRect(ctx, 0, 0, 96, 14, '#070716');
+    pxRect(ctx, 0, 14, 96, 14, '#0f0e26');
+    pxRect(ctx, 0, 28, 96, 11, '#181436');
+    for (let x = 14; x < 82; x += 6) {
+      pxRect(ctx, x, 7, 2, 31, 'rgba(30, 27, 75, 0.55)');
+    }
+    // Overhead lighting truss & side towers
+    pxRect(ctx, 4, 2, 88, 1, '#94a3b8');
+    pxRect(ctx, 4, 6, 88, 1, '#64748b');
+    for (let x = 5; x < 91; x += 4) {
+      pxRect(ctx, x, 3, 1, 3, '#475569');
+      pxRect(ctx, x + 1, 4, 1, 1, '#64748b');
+      pxRect(ctx, x + 2, 5, 1, 1, '#475569');
+    }
+    [4, 89].forEach(tx => {
+      pxRect(ctx, tx, 2, 1, 36, '#64748b');
+      pxRect(ctx, tx + 2, 2, 1, 36, '#475569');
+      for (let y = 8; y < 38; y += 4) pxRect(ctx, tx + 1, y, 1, 2, '#334155');
+    });
+    // Colourful spotlight beams fanning onto stage
+    const beams = [
+      { sx: 18, tx: 36, rgb: '236, 72, 153', hex: '#ec4899' },
+      { sx: 33, tx: 46, rgb: '34, 211, 238', hex: '#22d3ee' },
+      { sx: 48, tx: 48, rgb: '250, 204, 21', hex: '#facc15' },
+      { sx: 63, tx: 50, rgb: '168, 85, 247', hex: '#a855f7' },
+      { sx: 78, tx: 60, rgb: '52, 211, 153', hex: '#34d399' }
+    ];
+    beams.forEach(b => {
+      for (let y = 9; y <= 43; y++) {
+        const t = (y - 9) / 34;
+        const cx = b.sx + (b.tx - b.sx) * t;
+        const halfW = 1.2 + t * 8.5;
+        pxRect(ctx, cx - halfW, y, halfW * 2, 1, `rgba(${b.rgb}, 0.16)`);
+        pxRect(ctx, cx - halfW * 0.45, y, halfW * 0.9, 1, `rgba(${b.rgb}, 0.14)`);
+      }
+      // Hanging spotlight can on truss
+      pxRect(ctx, b.sx - 2, 6, 5, 3, '#1e293b');
+      pxRect(ctx, b.sx - 1, 8, 3, 1, b.hex);
+      pxRect(ctx, b.sx, 9, 1, 1, '#ffffff');
+    });
+    // Wooden concert stage deck
+    pxRect(ctx, 0, 38, 96, 8, '#92400e');
+    pxRect(ctx, 0, 38, 96, 1, '#d97706');
+    for (let y = 40; y < 46; y += 2) {
+      pxRect(ctx, 0, y, 96, 1, y % 4 === 0 ? '#b45309' : '#78350f');
+    }
+    for (let x = 8; x < 92; x += 14) {
+      pxRect(ctx, x, 39, 1, 3, '#5c3a21');
+      pxRect(ctx, x + 7, 42, 1, 3, '#5c3a21');
+    }
+    // Coloured spotlight pools glowing on stage floor
+    pxRect(ctx, 27, 40, 14, 3, 'rgba(236, 72, 153, 0.25)');
+    pxRect(ctx, 40, 41, 16, 3, 'rgba(250, 204, 21, 0.26)');
+    pxRect(ctx, 54, 40, 14, 3, 'rgba(34, 211, 238, 0.24)');
+    // Stage front trim & apron
+    pxRect(ctx, 0, 46, 96, 1, '#64748b');
+    pxRect(ctx, 0, 47, 96, 4, '#0f172a');
+    // Stage footlights along the front edge
+    [
+      [19, '#fde047'], [30, '#22d3ee'], [41, '#f472b6'],
+      [53, '#a855f7'], [64, '#34d399'], [75, '#fde047']
+    ].forEach(([lx, col]) => {
+      pxRect(ctx, lx - 1, 44, 5, 2, '#1e293b');
+      pxRect(ctx, lx, 44, 3, 1, col);
+      pxRect(ctx, lx + 1, 43, 1, 1, '#ffffff');
+    });
+    // Speaker stacks on left and right
+    [1, 82].forEach(sx => {
+      // Bottom sub cabinet
+      pxRect(ctx, sx, 30, 13, 13, '#0f172a');
+      pxRect(ctx, sx + 1, 31, 11, 11, '#1e293b');
+      pxCircle(ctx, sx + 6, 36, 4, '#020617');
+      pxCircle(ctx, sx + 6, 36, 3, '#334155');
+      pxCircle(ctx, sx + 6, 36, 2, '#0f172a');
+      pxRect(ctx, sx + 6, 36, 1, 1, '#94a3b8');
+      // Top cabinet
+      pxRect(ctx, sx + 1, 19, 11, 11, '#0f172a');
+      pxRect(ctx, sx + 2, 20, 9, 9, '#1e293b');
+      pxCircle(ctx, sx + 6, 25, 3, '#020617');
+      pxCircle(ctx, sx + 6, 25, 2, '#475569');
+      pxRect(ctx, sx + 6, 25, 1, 1, '#cbd5e1');
+      pxRect(ctx, sx + 3, 21, 1, 1, '#22c55e');
+      pxRect(ctx, sx + 5, 21, 1, 1, '#ef4444');
+    });
+    // Cheering crowd silhouette (back row + foreground row + raised hands)
+    const backCrowd = [4, 11, 18, 25, 32, 39, 46, 53, 60, 67, 74, 81, 88, 94];
+    backCrowd.forEach((cx, i) => {
+      const cy = 51 + (i % 2);
+      pxCircle(ctx, cx, cy, 3, '#0b1120');
+      pxRect(ctx, cx - 4, cy + 2, 9, 8, '#0b1120');
+      // Raised cheering arms
+      if (i % 2 === 0) {
+        pxRect(ctx, cx - 3, cy - 4, 2, 5, '#0b1120');
+        pxRect(ctx, cx + 2, cy - 5, 2, 6, '#0b1120');
+      } else {
+        pxRect(ctx, cx + 2, cy - 4, 2, 5, '#0b1120');
+      }
+    });
+    const frontCrowd = [2, 9, 16, 23, 31, 38, 45, 52, 59, 66, 73, 80, 87, 93];
+    frontCrowd.forEach((cx, i) => {
+      const cy = 54 + ((i + 1) % 2);
+      pxCircle(ctx, cx, cy, 3, '#020617');
+      pxRect(ctx, cx - 4, cy + 2, 9, 6, '#020617');
+      if (i % 3 === 1) {
+        pxRect(ctx, cx - 3, cy - 5, 2, 6, '#020617');
+      } else if (i % 3 === 2) {
+        pxRect(ctx, cx + 2, cy - 6, 2, 7, '#020617');
+      }
+    });
+    // Tiny glowing glowsticks & concert lights in the crowd
+    [
+      [15, 47, '#f472b6'], [29, 48, '#38bdf8'], [43, 47, '#fef08a'],
+      [58, 48, '#a855f7'], [71, 47, '#34d399'], [84, 48, '#f472b6']
+    ].forEach(([gx, gy, col]) => {
+      pxRect(ctx, gx, gy, 1, 3, col);
+      pxRect(ctx, gx, gy, 1, 1, '#ffffff');
+    });
+  } else if (sceneId === 'scene-bowserscastle') {
+    // Dramatic stormy volcanic night sky
+    pxRect(ctx, 0, 0, 96, 8, '#12091f');
+    pxRect(ctx, 0, 8, 96, 8, '#24102b');
+    pxRect(ctx, 0, 16, 96, 8, '#451423');
+    pxRect(ctx, 0, 24, 96, 8, '#7c1d1d');
+    pxRect(ctx, 0, 32, 96, 8, '#b91c1c');
+    pxRect(ctx, 0, 40, 96, 10, '#ea580c');
+    // Stormy ash clouds underlit by volcanic glow
+    pxCloud(ctx, 2, 4, 1, '#221730', '#7f1d1d');
+    pxCloud(ctx, 29, 3, 1, '#221730', '#7f1d1d');
+    pxCloud(ctx, 79, 5, 1, '#221730', '#7f1d1d');
+    // Distant jagged volcanic crags on horizon
+    for (let x = 22; x < 44; x++) {
+      const h = Math.max(0, 14 - Math.abs(x - 32));
+      pxRect(ctx, x, 43 - h, 1, h + 4, '#241a33');
+    }
+    // Erupting volcano peak on far left with glowing lava stream
+    for (let y = 14; y <= 46; y++) {
+      const half = Math.round(3 + (y - 14) * 0.56);
+      pxRect(ctx, 11 - half, y, half * 2, 1, '#1a1326');
+      pxRect(ctx, 11 + half - 2, y, 2, 1, '#2e2240');
+    }
+    // Molten volcano crater & sparks
+    pxRect(ctx, 8, 13, 6, 2, '#f97316');
+    pxRect(ctx, 9, 13, 4, 1, '#fef08a');
+    [[9, 10, '#facc15'], [12, 9, '#f97316'], [14, 11, '#fef08a'], [7, 11, '#ef4444']].forEach(([ex, ey, col]) => {
+      pxRect(ctx, ex, ey, 1, 1, col);
+    });
+    // Lava waterfall winding down volcano slope into moat
+    for (let y = 15; y <= 46; y++) {
+      const lx = Math.round(11 + Math.sin((y - 15) * 0.25) * 2 + (y - 15) * 0.18);
+      pxRect(ctx, lx - 1, y, 3, 1, '#dc2626');
+      pxRect(ctx, lx, y, 2, 1, '#f97316');
+      if (y % 2 === 0) pxRect(ctx, lx, y, 1, 1, '#facc15');
+    }
+    // Craggy obsidian island supporting Bowser's Castle
+    pxRect(ctx, 41, 41, 55, 10, '#181424');
+    pxRect(ctx, 44, 39, 50, 4, '#251f36');
+    pxRect(ctx, 38, 44, 8, 6, '#181424');
+    for (let x = 42; x < 94; x += 6) {
+      pxRect(ctx, x, 41, 4, 2, '#342c4a');
+      pxRect(ctx, x + 2, 44, 3, 3, '#251f36');
+    }
+    // Bowser's Castle main dark stone keep (right-center)
+    pxRect(ctx, 45, 20, 44, 21, '#272338');
+    for (let y = 21; y < 40; y += 3) {
+      const off = (y % 6 === 0) ? 0 : 3;
+      for (let x = 46; x < 88; x += 6) {
+        pxRect(ctx, x + off, y, 4, 2, ((x + y) % 12 === 0) ? '#342e4a' : '#1e1b2c');
+      }
+    }
+    // Battlements along main curtain wall
+    for (let x = 46; x <= 86; x += 4) {
+      pxRect(ctx, x, 18, 2, 2, '#3d3654');
+    }
+    // Tall central citadel tower
+    pxRect(ctx, 59, 10, 16, 15, '#2b263d');
+    pxRect(ctx, 59, 10, 1, 15, '#474063');
+    pxRect(ctx, 74, 10, 1, 15, '#151221');
+    for (let y = 12; y < 24; y += 3) {
+      pxRect(ctx, 61, y, 4, 2, '#1f1b2e');
+      pxRect(ctx, 68, y, 4, 2, '#352f4d');
+    }
+    // Iconic horned crimson pagoda roof on central tower
+    pxRect(ctx, 56, 9, 22, 2, '#7f1d1d');
+    pxRect(ctx, 55, 8, 2, 2, '#991b1b'); // upturned left horn
+    pxRect(ctx, 77, 8, 2, 2, '#991b1b'); // upturned right horn
+    pxRect(ctx, 59, 7, 16, 2, '#991b1b');
+    pxRect(ctx, 62, 5, 10, 2, '#7f1d1d');
+    pxRect(ctx, 65, 3, 4, 2, '#991b1b');
+    // Golden/bone castle roof spikes & fluttering crimson flag
+    pxRect(ctx, 55, 7, 1, 1, '#fde047');
+    pxRect(ctx, 78, 7, 1, 1, '#fde047');
+    pxRect(ctx, 66, 1, 1, 3, '#cbd5e1');
+    pxRect(ctx, 67, 1, 5, 2, '#dc2626');
+    pxRect(ctx, 67, 1, 3, 1, '#f97316');
+    // Menacing glowing fiery twin windows on central tower
+    [62, 69].forEach(wx => {
+      pxRect(ctx, wx, 13, 3, 5, '#120f1c');
+      pxRect(ctx, wx + 1, 14, 1, 3, '#f97316');
+      pxRect(ctx, wx + 1, 16, 1, 1, '#fef08a');
+    });
+    // Left & Right flanking spiked fortress towers
+    [43, 83].forEach(tx => {
+      pxRect(ctx, tx, 15, 8, 26, '#2d2842');
+      pxRect(ctx, tx, 15, 1, 26, '#474063');
+      pxRect(ctx, tx + 7, 15, 1, 26, '#14111f');
+      for (let y = 17; y < 39; y += 4) {
+        pxRect(ctx, tx + 2, y, 4, 2, '#211d30');
+      }
+      // Pointed crimson turret roof with horned eaves
+      pxRect(ctx, tx - 1, 14, 10, 2, '#7f1d1d');
+      pxRect(ctx, tx - 2, 13, 2, 1, '#991b1b');
+      pxRect(ctx, tx + 8, 13, 2, 1, '#991b1b');
+      pxRect(ctx, tx + 1, 12, 6, 2, '#991b1b');
+      pxRect(ctx, tx + 2, 10, 4, 2, '#7f1d1d');
+      pxRect(ctx, tx + 3, 8, 2, 2, '#cbd5e1'); // turret spike
+      // Glowing fiery slit window
+      pxRect(ctx, tx + 3, 21, 2, 6, '#120f1c');
+      pxRect(ctx, tx + 3, 22, 2, 4, '#ea580c');
+      pxRect(ctx, tx + 3, 24, 2, 2, '#fef08a');
+    });
+    // Hanging iron chains between outer towers and central keep
+    for (let i = 0; i < 8; i++) {
+      const sag = Math.round(Math.sin((i / 7) * Math.PI) * 3);
+      pxRect(ctx, 51 + i, 16 + sag, 1, 1, (i % 2 === 0) ? '#94a3b8' : '#475569');
+      pxRect(ctx, 75 + i, 16 + sag, 1, 1, (i % 2 === 0) ? '#94a3b8' : '#475569');
+    }
+    // Grand fiery arched castle gate with iron spikes & portcullis
+    pxCircle(ctx, 67, 32, 7, '#474263');
+    pxRect(ctx, 60, 32, 15, 9, '#474263');
+    pxCircle(ctx, 67, 32, 5, '#120f1c');
+    pxRect(ctx, 62, 32, 11, 9, '#120f1c');
+    for (let gy = 28; gy <= 40; gy++) {
+      const col = gy > 37 ? '#fef08a' : (gy > 34 ? '#facc15' : (gy > 31 ? '#f97316' : '#dc2626'));
+      for (let gx = 63; gx <= 71; gx++) {
+        if (gy >= 32 || ((gx - 67) * (gx - 67) + (gy - 32) * (gy - 32) <= 16)) {
+          pxRect(ctx, gx, gy, 1, 1, col);
+        }
+      }
+    }
+    // Portcullis iron bars & arch spikes
+    pxRect(ctx, 65, 28, 1, 13, '#18181b');
+    pxRect(ctx, 69, 28, 1, 13, '#18181b');
+    pxRect(ctx, 63, 33, 9, 1, '#18181b');
+    pxRect(ctx, 63, 37, 9, 1, '#18181b');
+    [[61, 27], [67, 24], [73, 27]].forEach(([sx, sy]) => {
+      pxRect(ctx, sx, sy, 1, 2, '#cbd5e1');
+    });
+    // Twin flaming braziers flanking the castle gate
+    [55, 78].forEach(bx => {
+      pxCircle(ctx, bx, 34, 5, 'rgba(249, 115, 22, 0.22)');
+      pxRect(ctx, bx - 1, 36, 3, 5, '#334155');
+      pxRect(ctx, bx - 1, 35, 3, 1, '#64748b');
+      pxRect(ctx, bx - 1, 33, 3, 2, '#f97316');
+      pxRect(ctx, bx, 32, 1, 2, '#fef08a');
+    });
+    // Arched stone drawbridge spanning across the lava from left to the castle island
+    [2, 20, 36].forEach(px => {
+      pxRect(ctx, px, 47, 5, 6, '#334155');
+      pxRect(ctx, px, 47, 1, 6, '#64748b');
+      pxRect(ctx, px + 4, 47, 1, 6, '#0f172a');
+    });
+    pxRect(ctx, 0, 44, 56, 4, '#475569');
+    pxRect(ctx, 0, 44, 56, 1, '#94a3b8');
+    pxRect(ctx, 0, 47, 56, 1, '#1e293b');
+    for (let x = 0; x < 54; x += 6) {
+      pxRect(ctx, x, 45, 5, 2, (x % 12 === 0) ? '#64748b' : '#475569');
+      pxRect(ctx, x + 5, 45, 1, 2, '#1e293b');
+    }
+    // Bridge stone posts with glowing flame braziers
+    [7, 29].forEach(bx => {
+      pxCircle(ctx, bx + 1, 41, 4, 'rgba(250, 204, 21, 0.20)');
+      pxRect(ctx, bx, 42, 3, 2, '#64748b');
+      pxRect(ctx, bx, 40, 3, 2, '#f97316');
+      pxRect(ctx, bx + 1, 39, 1, 2, '#fef08a');
+    });
+    // Bubbling molten lava moat along the bottom
+    pxRect(ctx, 0, 50, 96, 10, '#dc2626');
+    for (let x = 0; x < 96; x++) {
+      const wave = Math.round(Math.sin(x * 0.24) * 1);
+      pxRect(ctx, x, 49 + wave, 1, 2, '#f97316');
+      pxRect(ctx, x, 49 + wave, 1, 1, (x % 3 === 0) ? '#fef08a' : '#facc15');
+    }
+    // Swirling molten magma ribbons
+    [[5, 54, 15], [27, 56, 17], [51, 53, 18], [75, 56, 16], [14, 58, 13], [60, 58, 15]].forEach(([lx, ly, lw]) => {
+      pxRect(ctx, lx, ly, lw, 2, '#f97316');
+      pxRect(ctx, lx + 2, ly, Math.max(2, lw - 5), 1, '#facc15');
+    });
+    // Bubbling lava domes & floating embers
+    [[13, 49], [33, 50], [58, 49], [82, 49]].forEach(([bx, by]) => {
+      pxCircle(ctx, bx, by, 2, '#f97316');
+      pxRect(ctx, bx - 1, by - 1, 2, 1, '#fef08a');
+      pxRect(ctx, bx + 1, by - 4, 1, 1, '#facc15');
+    });
+    [[24, 22], [35, 17], [50, 11], [82, 22], [92, 16]].forEach(([ex, ey]) => {
+      pxRect(ctx, ex, ey, 1, 1, '#facc15');
+    });
+  } else {
+    // Minecraft Woodland Mansion (Interior)
+    // Dark oak ceiling & beams
+    pxRect(ctx, 0, 0, 96, 8, '#3b2314');
+    for (let y = 0; y < 8; y += 2) {
+      pxRect(ctx, 0, y, 96, 1, y === 6 ? '#24140a' : '#4a2d1a');
+    }
+    for (let x = 0; x < 96; x += 8) {
+      pxRect(ctx, x, 6, 4, 2, '#2a180d');
+    }
+    // Birch plank interior walls
+    pxRect(ctx, 0, 8, 96, 30, '#e8d9b0');
+    for (let y = 8; y < 38; y += 2) {
+      pxRect(ctx, 0, y, 96, 1, (y % 4 === 0) ? '#dcc898' : '#e8d9b0');
+      const off = (y % 4 === 0) ? 0 : 4;
+      for (let x = off; x < 96; x += 8) pxRect(ctx, x, y, 1, 2, '#cbb580');
+    }
+    // Cobblestone mansion wall baseboard trim (4x4 blocks)
+    for (let x = 0; x < 96; x += 4) {
+      pxRect(ctx, x, 38, 4, 4, ((x >> 2) & 1) ? '#64748b' : '#475569');
+      pxRect(ctx, x, 38, 4, 1, '#94a3b8');
+      pxRect(ctx, x + 1, 40, 2, 1, '#334155');
+    }
+    // Dark oak vertical pillars
+    [0, 24, 68, 91].forEach((px, idx) => {
+      const pw = (idx === 0 || idx === 3) ? 5 : 4;
+      pxRect(ctx, px, 7, pw, 35, '#3b2314');
+      pxRect(ctx, px + 1, 7, 1, 35, '#4e301c');
+      pxRect(ctx, px + pw - 1, 7, 1, 35, '#24140a');
+    });
+    // Left Bookshelf wall (blocky Minecraft oak bookshelves)
+    pxRect(ctx, 6, 11, 17, 27, '#8b5a2b');
+    const bookColors = ['#dc2626', '#2563eb', '#16a34a', '#eab308', '#9333ea', '#0d9488', '#ea580c', '#f8fafc'];
+    for (let row = 0; row < 4; row++) {
+      const sy = 12 + row * 6;
+      pxRect(ctx, 7, sy, 15, 1, '#b47b44'); // top oak plank
+      pxRect(ctx, 7, sy + 1, 15, 4, '#27190e'); // shelf interior
+      for (let bx = 0; bx < 7; bx++) {
+        const col = bookColors[(row * 5 + bx * 3) % bookColors.length];
+        const bh = (bx + row) % 3 === 0 ? 3 : 4;
+        pxRect(ctx, 8 + bx * 2, sy + 1 + (4 - bh), 2, bh, col);
+        pxRect(ctx, 8 + bx * 2, sy + 2, 1, 1, 'rgba(255,255,255,0.35)');
+      }
+      pxRect(ctx, 7, sy + 5, 15, 1, '#6b4423');
+    }
+    // Tall blocky center window showing night sky & square Minecraft moon
+    pxRect(ctx, 36, 10, 24, 26, '#3b2314');
+    pxRect(ctx, 37, 11, 22, 24, '#24140a');
+    pxRect(ctx, 38, 12, 20, 22, '#0f172a');
+    pxRect(ctx, 38, 25, 20, 9, '#1e293b');
+    // Square Minecraft moon inside window
+    pxRect(ctx, 50, 14, 6, 6, '#f8fafc');
+    pxRect(ctx, 51, 15, 2, 2, '#cbd5e1');
+    pxRect(ctx, 54, 18, 1, 1, '#cbd5e1');
+    // Square night stars
+    [[40, 14], [44, 17], [41, 21], [55, 22]].forEach(([sx, sy]) => {
+      pxRect(ctx, sx, sy, 1, 1, '#e2e8f0');
+    });
+    // Dark spruce trees silhouette outside window
+    pxRect(ctx, 39, 28, 6, 6, '#14532d');
+    pxRect(ctx, 41, 26, 2, 2, '#166534');
+    pxRect(ctx, 51, 27, 6, 7, '#14532d');
+    pxRect(ctx, 53, 25, 2, 2, '#166534');
+    // Glass glint & dark oak window mullions
+    pxRect(ctx, 40, 13, 2, 1, 'rgba(226, 232, 240, 0.35)');
+    pxRect(ctx, 41, 14, 2, 1, 'rgba(226, 232, 240, 0.25)');
+    pxRect(ctx, 47, 12, 2, 22, '#3b2314');
+    pxRect(ctx, 38, 22, 20, 2, '#3b2314');
+    // Illager Banner on right birch wall
+    pxRect(ctx, 75, 11, 12, 2, '#3b2314'); // hanging wooden bar
+    pxRect(ctx, 76, 13, 10, 16, '#94a3b8'); // banner cloth base
+    pxRect(ctx, 76, 13, 10, 3, '#334155'); // dark hood top
+    pxRect(ctx, 76, 13, 1, 16, '#1e293b'); // dark left trim
+    pxRect(ctx, 85, 13, 1, 16, '#1e293b'); // dark right trim
+    pxRect(ctx, 77, 16, 8, 2, '#0f172a'); // furrowed illager unibrow
+    pxRect(ctx, 77, 18, 2, 2, '#ffffff'); // left eye white
+    pxRect(ctx, 78, 18, 1, 2, '#38bdf8'); // left cyan pupil
+    pxRect(ctx, 83, 18, 2, 2, '#ffffff'); // right eye white
+    pxRect(ctx, 83, 18, 1, 2, '#38bdf8'); // right cyan pupil
+    pxRect(ctx, 80, 18, 2, 5, '#64748b'); // blocky illager nose
+    pxRect(ctx, 80, 18, 1, 4, '#cbd5e1'); // nose highlight
+    pxRect(ctx, 77, 23, 8, 6, '#1e293b'); // dark cloak lower
+    pxRect(ctx, 79, 25, 4, 2, '#475569'); // tunic clasp accent
+    // Wooden Minecraft chest under the banner
+    pxRect(ctx, 76, 32, 10, 6, '#a16207');
+    pxRect(ctx, 76, 32, 10, 1, '#78350f');
+    pxRect(ctx, 76, 34, 10, 1, '#451a03');
+    pxRect(ctx, 76, 37, 10, 1, '#451a03');
+    pxRect(ctx, 80, 33, 2, 3, '#e2e8f0'); // silver chest latch
+    // Hanging Minecraft lanterns on chains
+    [32, 63].forEach(lx => {
+      pxCircle(ctx, lx, 16, 7, 'rgba(250, 204, 21, 0.14)');
+      pxRect(ctx, lx, 8, 1, 5, '#475569');
+      pxRect(ctx, lx - 1, 13, 3, 1, '#1e293b');
+      pxRect(ctx, lx - 2, 14, 5, 5, '#1e293b');
+      pxRect(ctx, lx - 1, 15, 3, 3, '#f97316');
+      pxRect(ctx, lx, 15, 1, 2, '#fef08a');
+    });
+    // Wall torches on inner dark oak pillars
+    [25, 69].forEach(tx => {
+      pxCircle(ctx, tx + 1, 23, 6, 'rgba(250, 204, 21, 0.14)');
+      pxRect(ctx, tx, 24, 2, 5, '#78350f');
+      pxRect(ctx, tx, 22, 2, 2, '#f97316');
+      pxRect(ctx, tx, 21, 2, 1, '#fef08a');
+    });
+    // Dark oak plank floor
+    for (let y = 42; y < 60; y += 3) {
+      for (let x = 0; x < 96; x += 6) {
+        const alt = (((x / 6) | 0) + ((y / 3) | 0)) & 1;
+        pxRect(ctx, x, y, 6, 3, alt ? '#3b2314' : '#4a2d1a');
+        pxRect(ctx, x, y, 6, 1, '#2a180d');
+      }
+    }
+    // Iconic Woodland Mansion red-and-white carpet running down the hall
+    for (let y = 42; y < 60; y++) {
+      const t = (y - 42) / 17;
+      const halfW = Math.round(16 + t * 14);
+      const borderW = Math.round(3 + t * 2);
+      const whiteW = Math.round(2 + t * 2);
+      const left = 48 - halfW;
+      pxRect(ctx, left, y, halfW * 2, 1, '#b91c1c'); // outer crimson border
+      pxRect(ctx, left + borderW, y, (halfW - borderW) * 2, 1, (y % 2 === 0) ? '#f8fafc' : '#e2e8f0'); // crisp white stripe
+      const innerHalf = halfW - borderW - whiteW;
+      if (innerHalf > 0) {
+        pxRect(ctx, 48 - innerHalf, y, innerHalf * 2, 1, (y % 2 === 0) ? '#dc2626' : '#b91c1c'); // rich red center runner
+      }
+    }
   }
 
   sceneBgCache.set(sceneId, c);
