@@ -78,6 +78,8 @@
       </div>
       <div id="featuredGrid" class="card-grid"></div>
     </section>
+
+    <footer class="home-version" aria-label="App version">v2.1</footer>
   </div>
 
   <!-- =========================================================
@@ -121,10 +123,12 @@
       </div>
 
       <div class="paint-tools">
-        <button id="findHintBtn" class="tool-btn" title="Find an unpainted square">🔍</button>
-        <button id="peekBtn" class="tool-btn" title="Peek at finished picture">👁️</button>
-        <button id="soundBtn" class="tool-btn active" title="Toggle sound effects">🔊</button>
-        <button id="resetZoomBtn" class="tool-btn" title="Fit to screen">⤢</button>
+        <button id="freestyleBtn" class="tool-btn freestyle-toggle-btn" type="button" title="Toggle Freestyle colour mode">🎨 Free</button>
+        <button id="repaintTopBtn" class="tool-btn" type="button" title="Repaint a fresh copy">🔄</button>
+        <button id="findHintBtn" class="tool-btn" type="button" title="Find an unpainted square">🔍</button>
+        <button id="peekBtn" class="tool-btn" type="button" title="Peek at finished picture">👁️</button>
+        <button id="soundBtn" class="tool-btn active" type="button" title="Toggle sound effects">🔊</button>
+        <button id="resetZoomBtn" class="tool-btn" type="button" title="Fit to screen">⤢</button>
       </div>
     </header>
 
@@ -376,8 +380,9 @@
       <div style="font-size:2.6rem;">🎉</div>
       <h2>Picture Complete!</h2>
       <p id="completeMsg">Awesome job finishing your pixel art!</p>
-      <div class="dialog-actions">
+      <div class="dialog-actions dialog-actions-wrap">
         <button id="downloadPngBtn" class="btn-emerald" type="button">💾 Save PNG</button>
+        <button id="completeRepaintBtn" class="btn-secondary" type="button">🔄 Repaint</button>
         <button id="completeHomeBtn" class="btn-primary" type="button">🏠 Home</button>
       </div>
     </div>
@@ -397,8 +402,21 @@
       <h2>Delete Picture?</h2>
       <p id="deleteMsg">This will remove your saved progress for this picture.</p>
       <div class="dialog-actions">
-        <button id="deleteCancelBtn" class="btn-secondary">Cancel</button>
-        <button id="deleteConfirmBtn" class="btn-danger">Delete</button>
+        <button id="deleteCancelBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="deleteConfirmBtn" class="btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repaint Confirmation Modal -->
+  <div id="repaintModal" class="overlay-backdrop hidden">
+    <div class="dialog-card">
+      <div style="font-size:2.2rem;">🔄</div>
+      <h2>Start Fresh Copy?</h2>
+      <p id="repaintMsg">Start a fresh blank copy? Your current picture stays safely saved in My Pictures.</p>
+      <div class="dialog-actions">
+        <button id="repaintCancelBtn" class="btn-secondary" type="button">Cancel</button>
+        <button id="repaintConfirmBtn" class="btn-primary" type="button">Start Fresh 🎨</button>
       </div>
     </div>
   </div>
