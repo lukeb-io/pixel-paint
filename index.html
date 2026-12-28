@@ -1,217 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Pixel Paint" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="apple-touch-icon" href="icon.jpg" />
-  <link rel="icon" href="icon.jpg" />
-  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Pixel Paint by Numbers</title>
-
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pixel Paint">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <link rel="icon" href="icon.jpg">
+  <link rel="manifest" href="manifest.json">
   <style>
-    /* =====================================================================
-       DESIGN TOKENS & RESET (100% Local, Zero External Dependencies)
-    ===================================================================== */
     :root {
-      --bg-app: #f0f7ff;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
       --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #3b82f6;
-      --primary-dark: #2563eb;
-      --emerald: #10b981;
-      --emerald-dark: #059669;
-      --purple: #8b5cf6;
-      --purple-dark: #7c3aed;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 24px;
-      --font-sans: ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+      --green: #16a34a;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      background-color: var(--bg-app);
-      font-family: var(--font-sans);
-      color: var(--text-main);
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior: none;
     }
 
-    button, label.btn {
-      font-family: inherit;
+    body.lock-scroll {
+      overflow: hidden;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    button {
+      font: inherit;
       border: none;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-weight: 700;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+      border-radius: 12px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    button:active, label.btn:active {
-      transform: scale(0.96) translateY(1px);
-    }
-
-    .hidden {
-      display: none !important;
-      pointer-events: none !important;
-    }
-
-    .pixelated {
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    /* =====================================================================
-       HOME & SAMPLE LIBRARY SHARED LAYOUT
-    ===================================================================== */
+    /* ---------- Shared Page Shell ---------- */
     .page-shell {
-      min-height: 100dvh;
-      width: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+      padding: 16px 16px 40px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
     }
 
+    /* ---------- Home Header ---------- */
     .home-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
-
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-
     .brand-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #3b82f6, #6366f1, #a855f7);
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+    .brand-fallback {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.28);
-      border: 2px solid #fff;
+      font-size: 1.5rem;
+      flex-shrink: 0;
     }
-
     .brand h1 {
       margin: 0;
-      font-size: 1.7rem;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.15;
     }
-
-    .brand-sub {
-      margin: 3px 0 0;
+    .brand p {
+      margin: 2px 0 0;
       font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .offline-pill {
+      font-size: 0.75rem;
       font-weight: 700;
-      color: var(--emerald-dark);
+      color: var(--green);
+      background: #dcfce7;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
+    /* ---------- Photo Action Card ---------- */
     .hero-card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #fff;
+      border-radius: 20px;
       padding: 20px;
-      border: 2px solid #dbeafe;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.25);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      flex-direction: column;
+      gap: 14px;
     }
-
-    .hero-text {
-      flex: 1 1 260px;
-    }
-
-    .hero-text h2 {
-      margin: 0 0 5px;
-      font-size: 1.25rem;
-    }
-
-    .hero-text p {
+    .hero-card h2 {
       margin: 0;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.45;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .hero-card p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .btn-white {
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      font-weight: 700;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .hero-actions {
+    .btn-purple {
+      width: 100%;
+      background: linear-gradient(135deg, var(--purple), #9333ea);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 16px 20px;
+      border-radius: 16px;
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
-      flex: 1 1 260px;
-      justify-content: flex-end;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
     }
 
     .btn-primary {
       background: var(--primary);
       color: #fff;
-      padding: 13px 20px;
-      border-radius: var(--radius-md);
-      font-size: 1rem;
-      box-shadow: 0 4px 0 var(--primary-dark);
-      flex: 1 1 auto;
+      font-weight: 700;
+      padding: 11px 16px;
     }
-
-    .btn-emerald {
-      background: var(--emerald);
-      color: #fff;
-      padding: 13px 20px;
-      border-radius: var(--radius-md);
-      font-size: 1rem;
-      box-shadow: 0 4px 0 var(--emerald-dark);
-      flex: 1 1 auto;
-    }
-
-    .btn-purple {
-      background: linear-gradient(135deg, #8b5cf6, #6366f1);
-      color: #fff;
-      padding: 14px 22px;
-      border-radius: var(--radius-md);
-      font-size: 1.05rem;
-      box-shadow: 0 4px 0 var(--purple-dark);
-      width: 100%;
-    }
-
     .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text-main);
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      font-weight: 700;
+      padding: 9px 14px;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      font-weight: 700;
+      padding: 8px 12px;
     }
 
+    /* ---------- Sections & Cards ---------- */
     .section-head {
       display: flex;
       align-items: center;
@@ -219,240 +221,348 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-
     .section-head h2 {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
     .section-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    /* Sample Library Top Bar & Category Tabs */
-    .lib-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .lib-topbar h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .category-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .cat-pill {
-      background: var(--surface);
-      color: var(--text-main);
-      border: 2px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 800;
-    }
-
-    .cat-pill.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary-dark);
-      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.28);
-    }
-
-    /* Card Grids */
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .card-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
     }
 
     .art-card {
-      position: relative;
       background: var(--surface);
-      border-radius: var(--radius-md);
+      border-radius: 16px;
       padding: 10px;
-      border: 2px solid var(--border);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      text-align: center;
+      gap: 8px;
+      position: relative;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-
-    .art-card:hover {
-      border-color: #93c5fd;
-      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.12);
-    }
-
-    .art-card:active {
-      transform: scale(0.97);
-    }
-
+    .art-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
     .art-thumb-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: var(--surface-soft);
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px;
+      border: 1px solid #e2e8f0;
+      position: relative;
     }
-
-    .art-thumb-wrap canvas {
-      width: 100%;
-      height: 100%;
+    .art-thumb {
+      width: 92%;
+      height: 92%;
       object-fit: contain;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
       border-radius: 6px;
     }
-
-    .art-title {
+    .art-card-title {
       font-weight: 800;
-      font-size: 0.9rem;
-      color: var(--text-main);
-      width: 100%;
+      font-size: 0.92rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    .art-sub-row {
+    .art-card-meta {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      width: 100%;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
     }
-
     .pill-tag {
       font-size: 0.7rem;
       font-weight: 700;
-      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
       background: #f1f5f9;
-      padding: 2px 7px;
-      border-radius: 99px;
+      color: #334155;
     }
-
-    .pill-tag.progress {
-      color: var(--primary-dark);
-      background: #dbeafe;
-    }
-
-    .pill-tag.done {
-      color: var(--emerald-dark);
-      background: #d1fae5;
-    }
-
+    .pill-tag.done { background: #dcfce7; color: #15803d; }
+    .pill-tag.progress { background: #dbeafe; color: #1d4ed8; }
     .card-paint-btn {
       width: 100%;
       background: #eff6ff;
       color: var(--primary-dark);
-      border: 1.5px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.82rem;
       font-weight: 800;
-      margin-top: 2px;
+      font-size: 0.84rem;
+      padding: 8px;
+      border-radius: 10px;
     }
-
-    .art-card:hover .card-paint-btn {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary-dark);
-    }
-
-    .mini-progress-track {
-      width: 100%;
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .mini-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #3b82f6);
-      border-radius: 99px;
-    }
-
     .card-delete-btn {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 14px;
+      right: 14px;
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      font-size: 0.8rem;
-      padding: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      z-index: 2;
-    }
-
-    /* =====================================================================
-       2-STEP PHOTO IMPORT WIZARD MODAL (FULL-VIEWPORT SPACE-FILLING)
-    ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0;
+      z-index: 2;
     }
 
-    .modal-panel {
-      background: var(--surface);
-      width: 100vw;
-      height: 100dvh;
-      max-width: 100vw;
-      max-height: 100dvh;
-      border-radius: 0;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-header {
+    /* ---------- Library View ---------- */
+    .lib-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
-      background: #eff6ff;
-      border-bottom: 1px solid #dbeafe;
       gap: 10px;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+    }
+    .lib-topbar h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      scrollbar-width: none;
+    }
+    .category-tabs::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      white-space: nowrap;
       flex-shrink: 0;
     }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
+    /* ---------- View 3: Edge-to-Edge Painting Screen ---------- */
+    #paintView {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #e2e8f0;
+      z-index: 30;
+    }
+    .paint-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      padding-top: max(8px, env(safe-area-inset-top));
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .paint-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .paint-title-wrap {
+      min-width: 0;
+    }
+    .paint-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .paint-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .progress-bar-bg {
+      width: 72px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+    .paint-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tool-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tool-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      background: #cbd5e1;
+    }
+    #paintCanvas, #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #confettiCanvas { pointer-events: none; z-index: 5; }
+
+    /* ---------- Bottom Colour Palette ---------- */
+    .palette-dock {
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+    .palette-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: none;
+    }
+    .palette-scroll::-webkit-scrollbar { display: none; }
+
+    .swatch-btn {
+      position: relative;
+      min-width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.2s ease;
+    }
+    .swatch-btn.selected {
+      transform: translateY(-4px) scale(1.08);
+      border-color: #0f172a;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
+    }
+    .swatch-btn.completed {
+      opacity: 0.62;
+    }
+    .swatch-rem {
+      font-size: 0.64rem;
+      font-weight: 800;
+      opacity: 0.9;
+      margin-top: -2px;
+    }
+    .swatch-check {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ---------- Full-Viewport Photo Import Wizard ---------- */
+    .wizard-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #0f172a;
+      color: #fff;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+    .wizard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      padding-top: max(10px, env(safe-area-inset-top));
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      flex-shrink: 0;
+    }
     .wizard-steps {
       display: flex;
       align-items: center;
@@ -460,505 +570,182 @@
       font-size: 0.85rem;
       font-weight: 800;
     }
-
-    .step-badge {
-      padding: 5px 11px;
-      border-radius: 99px;
-      background: #e2e8f0;
-      color: var(--text-muted);
+    .step-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #334155;
+      color: #94a3b8;
+    }
+    .step-chip.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .wizard-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    @media (min-width: 820px) {
+      .wizard-body { flex-direction: row; }
+    }
+    .wizard-stage {
+      flex: 1;
+      position: relative;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 45dvh;
+      touch-action: none;
+    }
+    .wizard-stage canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .wizard-panel {
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      padding: 14px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    @media (min-width: 820px) {
+      .wizard-panel {
+        width: 330px;
+        border-top: none;
+        border-left: 1px solid #334155;
+      }
     }
 
-    .step-badge.active {
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .dark-chip {
+      background: #334155;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 7px 11px;
+      border-radius: 10px;
+    }
+    .dark-chip.active {
       background: var(--primary);
       color: #fff;
     }
 
-    .step-badge.completed {
-      background: #d1fae5;
-      color: var(--emerald-dark);
-    }
-
-    .icon-close-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #fff;
-      color: var(--text-muted);
-      font-size: 1rem;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-      flex-shrink: 0;
-    }
-
-    /* Responsive Split Layout: Portrait (stacked) vs Landscape/iPad/Desktop (side-by-side) */
-    .wizard-split {
-      flex: 1 1 auto;
-      min-height: 0;
+    .slider-group {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-    }
-
-    .wizard-stage-pane {
-      flex: 1 1 60%;
-      min-height: 52dvh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      background: #0f172a;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .wizard-stage-pane.light-stage {
-      background: #e2e8f0;
-    }
-
-    .wizard-controls-pane {
-      flex: 0 1 auto;
-      max-height: 40dvh;
-      overflow-y: auto;
-      padding: 12px 14px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    @media (min-width: 768px) {
-      .wizard-split {
-        flex-direction: row;
-      }
-      .wizard-stage-pane {
-        flex: 1 1 70%;
-        min-height: 0;
-        height: 100%;
-      }
-      .wizard-controls-pane {
-        flex: 0 0 310px;
-        width: 310px;
-        max-width: 34%;
-        max-height: none;
-        height: 100%;
-        border-top: none;
-        border-left: 1px solid var(--border);
-        padding: 16px;
-        gap: 14px;
-      }
-    }
-
-    .crop-stage {
-      flex: 1 1 auto;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      background: #0f172a;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    #cropCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-    }
-
-    .preview-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 10px;
-      background: rgba(255, 255, 255, 0.94);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .segmented-toggle {
-      display: inline-flex;
-      background: #e2e8f0;
-      padding: 3px;
-      border-radius: 99px;
-      gap: 2px;
-    }
-
-    .seg-btn {
-      background: transparent;
-      color: var(--text-muted);
-      padding: 6px 13px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--primary-dark);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-    }
-
-    .preview-stage {
-      flex: 1 1 auto;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      background: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    #setupPreviewCanvas {
-      display: block;
-      border-radius: 8px;
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      justify-content: flex-start;
-    }
-
-    .chip-btn {
-      background: var(--surface-soft);
-      color: var(--text-main);
-      border: 2px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-    }
-
-    .chip-btn.active {
-      background: #dbeafe;
-      color: var(--primary-dark);
-      border-color: var(--primary);
-    }
-
-    .loading-pill {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.88);
-      color: #fff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 7px 16px;
-      border-radius: 99px;
-      pointer-events: none;
-    }
-
-    .control-card {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    .value-pill {
-      background: #dbeafe;
-      color: var(--primary-dark);
-      padding: 2px 10px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      height: 6px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .modal-footer {
-      padding: 10px 16px max(10px, env(safe-area-inset-bottom));
-      background: var(--surface-soft);
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    /* =====================================================================
-       EDGE-TO-EDGE PAINTING WORKSPACE
-    ===================================================================== */
-    #paintView {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      background: #e2e8f0;
-      overflow: hidden;
-      z-index: 30;
-    }
-
-    .paint-topbar {
-      padding: max(6px, env(safe-area-inset-top)) 8px 6px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    .tb-group {
-      display: flex;
-      align-items: center;
       gap: 5px;
     }
-
-    .tb-btn {
-      background: #f1f5f9;
-      color: var(--text-main);
-      padding: 7px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      min-height: 36px;
-      min-width: 36px;
-    }
-
-    .tb-btn.active-blue { background: #dbeafe; color: #1d4ed8; }
-    .tb-btn.active-amber { background: #fef3c7; color: #b45309; }
-    .tb-btn.active-purple { background: #ede9fe; color: #6d28d9; box-shadow: inset 0 0 0 2px #8b5cf6; }
-
-    .progress-wrap {
-      flex: 1;
-      max-width: 220px;
-      min-width: 70px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin: 0 4px;
-    }
-
-    .progress-labels {
+    .slider-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
     }
-
-    .progress-track {
+    input[type="range"] {
       width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
+      accent-color: #3b82f6;
+      height: 6px;
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #10b981, #3b82f6);
-      border-radius: 99px;
-      transition: width 0.25s ease;
+    .wizard-footer-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
     }
-
-    .tb-label { display: none; }
-    @media (min-width: 720px) { .tb-label { display: inline; } }
-
-    #canvasContainer {
-      position: relative;
-      flex: 1 1 auto;
-      width: 100%;
-      overflow: hidden;
-      background: #e2e8f0;
-    }
-
-    #paintCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    #paintCanvas.pan-mode { cursor: grab; }
-    #paintCanvas.pan-mode:active { cursor: grabbing; }
-
-    .peek-banner {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #7c3aed;
-      color: #fff;
-      font-size: 0.82rem;
+    .wizard-footer-btns button {
+      flex: 1;
+      padding: 12px;
+      font-size: 0.95rem;
       font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 99px;
-      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
-      pointer-events: none;
     }
 
-    .paint-palette-bar {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
-      padding: 6px 10px max(8px, env(safe-area-inset-bottom));
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    #paletteContainer {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 4px 4px 2px;
-      scrollbar-width: none;
-    }
-    #paletteContainer::-webkit-scrollbar { display: none; }
-
-    .swatch-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex-shrink: 0;
-      gap: 3px;
-    }
-
-    .swatch-btn {
-      position: relative;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      font-size: 1.05rem;
-      font-weight: 800;
-      border: 2px solid rgba(0, 0, 0, 0.14);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
-      padding: 0;
-    }
-
-    .swatch-btn.active {
-      transform: translateY(-4px) scale(1.1);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25), 0 0 0 3px #fff, 0 0 0 6px var(--primary);
-    }
-
-    .swatch-btn.done {
-      opacity: 0.72;
-      filter: saturate(0.75);
-    }
-
-    .swatch-tick {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--emerald);
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 5px rgba(5, 150, 105, 0.4);
-      pointer-events: none;
-    }
-
-    .swatch-count {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-    .swatch-count.done { color: var(--emerald-dark); }
-
-    /* =====================================================================
-       CELEBRATION & TOAST
-    ===================================================================== */
-    .celebration-card {
-      position: relative;
-      background: var(--surface);
-      width: calc(100% - 32px);
-      max-width: 360px;
-      border-radius: var(--radius-lg);
-      border: 4px solid #fcd34d;
-      padding: 24px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      z-index: 10;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    #confettiCanvas {
+    /* ---------- Overlay Modals & Toasts ---------- */
+    .overlay-backdrop {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .completed-frame {
-      width: 200px;
-      height: 200px;
-      background: var(--surface-soft);
-      border: 2px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 8px;
+      background: rgba(15, 23, 42, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 20px;
+      z-index: 90;
     }
-
-    #completedPreviewCanvas {
+    .dialog-card {
+      background: var(--surface);
+      color: var(--text);
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: 8px;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
+    .dialog-card h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .dialog-card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .dialog-actions button { flex: 1; padding: 12px; }
 
-    #toastBox {
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
       position: fixed;
-      top: max(16px, env(safe-area-inset-top));
+      top: max(62px, calc(env(safe-area-inset-top) + 56px));
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      background: #0f172a;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 23, 42, 0.92);
       color: #fff;
-      font-size: 0.85rem;
-      font-weight: 700;
       padding: 10px 18px;
-      border-radius: 99px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      z-index: 100;
+      opacity: 0;
       pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
+
+  <!-- Hidden File Inputs -->
+  <input id="photoFileInput" type="file" accept="image/*" class="hidden">
+  <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden">
 
   <!-- =========================================================
        VIEW 1: HOME SCREEN
@@ -966,36 +753,25 @@
   <div id="homeView" class="page-shell">
     <header class="home-header">
       <div class="brand">
-        <img
-          src="icon.jpg"
-          alt="Pixel Paint"
-          style="width: 40px; height: 40px; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-        />
-        <div class="brand-icon" style="display: none; width: 40px; height: 40px; border-radius: 10px; font-size: 22px;">🎨</div>
+        <img id="brandLogoImg" class="brand-icon" src="icon.jpg" alt="Pixel Paint" onerror="this.classList.add('hidden'); document.getElementById('brandFallback').classList.remove('hidden');">
+        <div id="brandFallback" class="brand-fallback hidden">🎨</div>
         <div>
           <h1>Pixel Paint</h1>
-          <p class="brand-sub">✨ 100% Free • Zero Ads • Works Offline</p>
+          <p>Ad-free colour by numbers</p>
         </div>
       </div>
+      <span class="offline-pill">✓ Offline Ready</span>
     </header>
 
-    <!-- Photo Import Hero -->
+    <!-- Turn Your Own Photo Into Pixel Art -->
     <section class="hero-card">
-      <div class="hero-text">
-        <h2>Paint Your Own Photos!</h2>
-        <p>Pick a photo from Google Photos, your photo library, or snap a new one. Crop the exact area you want—100% private on your device.</p>
+      <div>
+        <h2>📸 Paint Your Own Photo</h2>
+        <p>Pick any photo from your library or snap a new one — everything stays private on your device.</p>
       </div>
       <div class="hero-actions">
-        <label for="choosePhotoInput" class="btn btn-primary">
-          <span>🖼️</span><span>Choose Photo</span>
-        </label>
-        <input id="choosePhotoInput" type="file" accept="image/*" class="hidden" />
-
-        <label for="takePhotoInput" class="btn btn-emerald">
-          <span>📷</span><span>Take Photo</span>
-        </label>
-        <input id="takePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <button id="choosePhotoBtn" class="btn-white">🖼️ Choose Photo</button>
+        <button id="takePhotoBtn" class="btn-glass">📷 Take Photo</button>
       </div>
     </section>
 
@@ -1003,7 +779,7 @@
     <section>
       <button id="openLibraryBtn" class="btn-purple">
         <span>📚</span>
-        <span>Browse Sample Library (50 Pictures)</span>
+        <span>Browse Sample Library (57 Pictures)</span>
         <span>→</span>
       </button>
     </section>
@@ -1021,27 +797,27 @@
     <section>
       <div class="section-head">
         <h2><span>⭐</span> Quick Start Picks</h2>
-        <button id="seeAllInlineBtn" class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">See All 50 →</button>
+        <button id="seeAllInlineBtn" class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">See All 57 →</button>
       </div>
       <div id="featuredGrid" class="card-grid"></div>
     </section>
   </div>
 
   <!-- =========================================================
-       VIEW 2: DEDICATED SAMPLE LIBRARY (50 PICTURES)
+       VIEW 2: DEDICATED SAMPLE LIBRARY (57 PICTURES)
   ========================================================== -->
   <div id="libraryView" class="page-shell hidden">
     <header class="lib-topbar">
       <button id="libBackBtn" class="btn-secondary">← Back</button>
       <h1><span>📚</span> Sample Library</h1>
-      <span id="libCountBadge" class="pill-tag progress" style="font-size: 0.8rem; padding: 5px 12px;">50 Pictures</span>
+      <span id="libCountBadge" class="pill-tag progress" style="font-size: 0.8rem; padding: 5px 12px;">57 Pictures</span>
     </header>
 
     <nav id="categoryTabs" class="category-tabs" aria-label="Categories">
-      <button class="cat-pill active" data-cat="All">✨ All (50)</button>
-      <button class="cat-pill" data-cat="Gaming">🎮 Gaming (12)</button>
+      <button class="cat-pill active" data-cat="All">✨ All (57)</button>
+      <button class="cat-pill" data-cat="Gaming">🎮 Gaming (16)</button>
       <button class="cat-pill" data-cat="Animals & Dinos">🦖 Animals & Dinos (12)</button>
-      <button class="cat-pill" data-cat="Vehicles & Space">🚀 Vehicles & Space (10)</button>
+      <button class="cat-pill" data-cat="Vehicles & Space">🚀 Vehicles & Space (13)</button>
       <button class="cat-pill" data-cat="Fantasy & Heroes">🐉 Fantasy & Heroes (8)</button>
       <button class="cat-pill" data-cat="Food & Fun">🍕 Food & Fun (8)</button>
     </nav>
@@ -1050,186 +826,166 @@
   </div>
 
   <!-- =========================================================
-       2-STEP PHOTO IMPORT WIZARD (STEP 1: CROP -> STEP 2: GRID)
-  ========================================================== -->
-  <div id="wizardModal" class="modal-backdrop hidden">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <div class="wizard-steps">
-          <span id="step1Pill" class="step-badge active">1. Crop Area</span>
-          <span style="color: var(--text-muted);">→</span>
-          <span id="step2Pill" class="step-badge">2. Grid &amp; Colours</span>
-        </div>
-        <button id="closeWizardBtn" class="icon-close-btn" aria-label="Close">✕</button>
-      </div>
-
-      <!-- STEP 1 BODY: FULL-VIEWPORT INTERACTIVE CROPPER -->
-      <div id="wizardStep1" class="wizard-split">
-        <div class="wizard-stage-pane">
-          <div id="cropStage" class="crop-stage">
-            <canvas id="cropCanvas"></canvas>
-          </div>
-        </div>
-        <aside class="wizard-controls-pane">
-          <div class="control-card">
-            <div class="control-row">
-              <span>Crop Shape</span>
-            </div>
-            <div class="chip-row" id="aspectChips">
-              <button class="chip-btn active" data-aspect="free">Free</button>
-              <button class="chip-btn" data-aspect="1">Square (1:1)</button>
-              <button class="chip-btn" data-aspect="0.75">Portrait (3:4)</button>
-              <button class="chip-btn" data-aspect="1.333333">Landscape (4:3)</button>
-              <button class="chip-btn" id="resetCropBtn">↺ Full Photo</button>
-            </div>
-          </div>
-          <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
-            Drag the blue corners to resize or drag inside the box to move. Pick the part of your photo you want to paint!
-          </p>
-        </aside>
-      </div>
-
-      <!-- STEP 2 BODY: FULL-VIEWPORT PREVIEW + CONTROLS SIDEBAR -->
-      <div id="wizardStep2" class="wizard-split hidden">
-        <div class="wizard-stage-pane light-stage">
-          <div class="preview-toolbar">
-            <div id="previewModeToggle" class="segmented-toggle" role="tablist">
-              <button class="seg-btn active" data-mode="pixels">🎨 Pixel Preview</button>
-              <button class="seg-btn" data-mode="numbers">🔢 Show Numbers</button>
-              <button class="seg-btn" data-mode="original">🖼️ Original</button>
-            </div>
-          </div>
-          <div id="previewStage" class="preview-stage">
-            <canvas id="setupPreviewCanvas" class="pixelated"></canvas>
-            <div id="setupLoadingPill" class="loading-pill hidden">Converting pixels…</div>
-          </div>
-        </div>
-
-        <aside class="wizard-controls-pane">
-          <div class="control-card">
-            <div class="control-row">
-              <label for="gridSizeSlider">Grid Size (Detail)</label>
-              <span id="gridSizeLabel" class="value-pill">40 × 40</span>
-            </div>
-            <input id="gridSizeSlider" type="range" min="16" max="80" step="2" value="40" />
-            <div class="chip-row" id="sizePresets">
-              <button class="chip-btn" data-size="24">Small</button>
-              <button class="chip-btn active" data-size="40">Medium</button>
-              <button class="chip-btn" data-size="56">Large</button>
-              <button class="chip-btn" data-size="72">XL</button>
-            </div>
-          </div>
-
-          <div class="control-card">
-            <div class="control-row">
-              <label for="colorCountSlider">Colours</label>
-              <span id="colorCountLabel" class="value-pill">14 Colours</span>
-            </div>
-            <input id="colorCountSlider" type="range" min="6" max="24" step="1" value="14" />
-          </div>
-
-          <div class="control-card">
-            <div class="control-row">
-              <label for="vibrancySlider">Vibrancy</label>
-              <span id="vibrancyLabel" class="value-pill">+15%</span>
-            </div>
-            <input id="vibrancySlider" type="range" min="0" max="40" step="5" value="15" />
-          </div>
-        </aside>
-      </div>
-
-      <!-- STEP 1 FOOTER -->
-      <div id="wizardFooter1" class="modal-footer">
-        <button id="cancelCropBtn" class="btn-secondary">Cancel</button>
-        <button id="nextToStep2Btn" class="btn-primary" style="flex: 0 1 auto;">Next: Grid &amp; Colours →</button>
-      </div>
-
-      <!-- STEP 2 FOOTER -->
-      <div id="wizardFooter2" class="modal-footer hidden">
-        <button id="backToStep1Btn" class="btn-secondary">← Back to Crop</button>
-        <button id="startPhotoPaintBtn" class="btn-emerald" style="flex: 0 1 auto;">Start Painting! 🎨</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 3: EDGE-TO-EDGE PAINTING WORKSPACE
+       VIEW 3: EDGE-TO-EDGE PAINTING SCREEN
   ========================================================== -->
   <div id="paintView" class="hidden">
     <header class="paint-topbar">
-      <div class="tb-group">
-        <button id="backFromPaintBtn" class="tb-btn" title="Back">
-          <span>🏠</span><span class="tb-label">Back</span>
-        </button>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-labels">
-          <span id="puzzleTitleLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Painting</span>
-          <span id="progressPercentLabel" style="color: var(--primary);">0%</span>
-        </div>
-        <div class="progress-track">
-          <div id="progressBarFill" class="progress-fill"></div>
+      <div class="paint-left">
+        <button id="paintBackBtn" class="btn-secondary" style="padding: 7px 11px;">←</button>
+        <div class="paint-title-wrap">
+          <div id="paintTitle" class="paint-title">Picture</div>
+          <div class="paint-progress-row">
+            <div class="progress-bar-bg"><div id="paintProgressFill" class="progress-bar-fill"></div></div>
+            <span id="paintProgressText">0%</span>
+          </div>
         </div>
       </div>
-
-      <div class="tb-group">
-        <button id="zoomOutBtn" class="tb-btn" title="Zoom Out">−</button>
-        <button id="zoomFitBtn" class="tb-btn" title="Fit to Screen">⤢</button>
-        <button id="zoomInBtn" class="tb-btn" title="Zoom In">+</button>
-        <button id="modeToggleBtn" class="tb-btn active-blue" title="Switch Paint / Move">
-          <span id="modeIcon">🖌️</span><span id="modeText" class="tb-label">Paint</span>
-        </button>
-        <button id="peekBtn" class="tb-btn" title="Peek at finished picture">
-          <span>👁️</span><span class="tb-label">Peek</span>
-        </button>
-        <button id="hintBtn" class="tb-btn active-amber" title="Find an unpainted square">
-          <span>🔍</span><span class="tb-label">Find</span>
-        </button>
-        <button id="soundBtn" class="tb-btn active-blue" title="Toggle Sound Effects">
-          <span id="soundIcon">🔊</span><span id="soundLabel" class="tb-label">Sound</span>
-        </button>
+      <div class="paint-tools">
+        <button id="findHintBtn" class="tool-btn" title="Find next square">🔍 Find</button>
+        <button id="peekBtn" class="tool-btn" title="Peek finished picture">👁️ Peek</button>
+        <button id="soundBtn" class="tool-btn active" title="Toggle sounds">🔊</button>
+        <button id="resetZoomBtn" class="tool-btn" title="Fit to screen">⊞</button>
       </div>
     </header>
 
-    <main id="canvasContainer">
+    <div id="canvasStage" class="canvas-stage">
       <canvas id="paintCanvas"></canvas>
-      <div id="peekBanner" class="peek-banner hidden">👁️ Peeking at finished picture</div>
-    </main>
+      <canvas id="confettiCanvas"></canvas>
+    </div>
 
-    <footer class="paint-palette-bar">
-      <div id="paletteContainer"></div>
-    </footer>
-  </div>
-
-  <!-- =========================================================
-       VIEW 4: COMPLETION CELEBRATION MODAL
-  ========================================================== -->
-  <div id="celebrationModal" class="modal-backdrop hidden">
-    <canvas id="confettiCanvas"></canvas>
-    <div class="celebration-card">
-      <div style="font-size: 3rem; line-height: 1;">🎉</div>
-      <h2 style="margin: 0; font-size: 1.65rem;">Amazing Job!</h2>
-      <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">
-        You finished your pixel masterpiece!
-      </p>
-      <div class="completed-frame">
-        <canvas id="completedPreviewCanvas" class="pixelated"></canvas>
-      </div>
-      <button id="downloadPngBtn" class="btn-emerald" style="width: 100%;">💾 Download PNG</button>
-      <button id="celebrationHomeBtn" class="btn-primary" style="width: 100%;">Back to Home 🏠</button>
-      <button id="celebrationCloseBtn" class="btn-secondary" style="width: 100%; background: transparent;">Admire on Canvas</button>
+    <div class="palette-dock">
+      <div id="paletteBar" class="palette-scroll"></div>
     </div>
   </div>
 
-  <div id="toastBox" class="hidden"></div>
+  <!-- =========================================================
+       MODAL: FULL-VIEWPORT 2-STEP PHOTO WIZARD
+  ========================================================== -->
+  <div id="photoWizard" class="wizard-modal hidden">
+    <div class="wizard-header">
+      <button id="wizardCancelBtn" class="dark-chip">✕ Cancel</button>
+      <div class="wizard-steps">
+        <span id="step1Chip" class="step-chip active">1. Crop Area</span>
+        <span style="color:#64748b;">→</span>
+        <span id="step2Chip" class="step-chip">2. Grid &amp; Colours</span>
+      </div>
+      <div style="width:64px;"></div>
+    </div>
+
+    <!-- Step 1: Crop Area -->
+    <div id="wizardStep1" class="wizard-body">
+      <div id="cropStage" class="wizard-stage">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div class="wizard-panel">
+        <div>
+          <div style="font-weight:800; font-size:1rem; margin-bottom:4px;">Drag box or corners to crop</div>
+          <div style="font-size:0.82rem; color:#94a3b8;">Zoom into the best part of your photo for clearer pixel art.</div>
+        </div>
+        <div>
+          <div style="font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Crop Shape</div>
+          <div id="cropAspectRow" class="preset-row">
+            <button class="dark-chip active" data-aspect="free">Free</button>
+            <button class="dark-chip" data-aspect="1">Square 1:1</button>
+            <button class="dark-chip" data-aspect="0.75">Portrait 3:4</button>
+            <button class="dark-chip" data-aspect="1.3333">Landscape 4:3</button>
+            <button class="dark-chip" data-aspect="full">Full Photo</button>
+          </div>
+        </div>
+        <div class="wizard-footer-btns">
+          <button id="cropNextBtn" class="btn-primary">Next: Preview Pixels →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Grid & Colours -->
+    <div id="wizardStep2" class="wizard-body hidden">
+      <div id="previewStage" class="wizard-stage">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="wizard-panel">
+        <div>
+          <div style="font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:6px;">Preview Mode</div>
+          <div id="previewModeRow" class="preset-row">
+            <button class="dark-chip active" data-mode="pixel">Pixel Preview</button>
+            <button class="dark-chip" data-mode="numbers">Show Numbers</button>
+            <button class="dark-chip" data-mode="original">Original</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label"><span>Grid Size</span><span id="gridSizeVal">40 px</span></div>
+          <input id="gridSizeSlider" type="range" min="16" max="80" step="2" value="40">
+          <div id="gridPresetRow" class="preset-row">
+            <button class="dark-chip" data-size="24">Small</button>
+            <button class="dark-chip active" data-size="40">Medium</button>
+            <button class="dark-chip" data-size="56">Large</button>
+            <button class="dark-chip" data-size="72">XL</button>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label"><span>Number of Colours</span><span id="colorCountVal">12</span></div>
+          <input id="colorCountSlider" type="range" min="6" max="24" step="1" value="12">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label"><span>Colour Vibrancy</span><span id="vibrancyVal">+15%</span></div>
+          <input id="vibrancySlider" type="range" min="0" max="40" step="5" value="15">
+        </div>
+
+        <div id="previewDimsInfo" style="font-size:0.8rem; color:#94a3b8; font-weight:700;">Grid: 40 × 40</div>
+
+        <div class="wizard-footer-btns">
+          <button id="step2BackBtn" class="dark-chip">← Re-Crop</button>
+          <button id="startPhotoPaintBtn" class="btn-primary">Start Painting 🎨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="overlay-backdrop hidden">
+    <div class="dialog-card" style="max-width:260px;">
+      <div class="spinner"></div>
+      <div id="loadingText" style="font-weight:800;">Converting pixels…</div>
+    </div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="completeModal" class="overlay-backdrop hidden">
+    <div class="dialog-card">
+      <div style="font-size:3rem;">🎉</div>
+      <h2>Masterpiece Complete!</h2>
+      <p id="completeMsg">Amazing work! You painted every single square.</p>
+      <div class="dialog-actions">
+        <button id="downloadPngBtn" class="btn-primary">💾 Save PNG</button>
+        <button id="completeHomeBtn" class="btn-secondary">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="overlay-backdrop hidden">
+    <div class="dialog-card">
+      <h2>Delete Picture?</h2>
+      <p id="deleteMsg">This will remove your saved progress for this picture.</p>
+      <div class="dialog-actions">
+        <button id="deleteCancelBtn" class="btn-secondary">Cancel</button>
+        <button id="deleteConfirmBtn" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast"></div>
 
   <script>
     /* =========================================================================
-       1. 50 HAND-CRAFTED PIXEL ART TEMPLATES (DEFENSIVELY NORMALIZED)
+       1. 57 HAND-CRAFTED PIXEL ART TEMPLATES (DEFENSIVELY NORMALIZED)
     ========================================================================= */
     const RAW_SAMPLE_LIBRARY = [
-      /* -------------------- GAMING (12) -------------------- */
+      /* -------------------- GAMING (16) -------------------- */
       {
         id: 'tpl-mario', name: 'Mario', category: 'Gaming', featured: true,
         palette: ['#f0f9ff', '#ef4444', '#78350f', '#fdba74', '#0f172a', '#2563eb', '#facc15'],
@@ -1343,6 +1099,50 @@
           '210121012101', '021012101210', '102101210121', '333333333333',
           '344434334443', '334334433433', '334334343433', '334334343433',
           '555555555555', '012012012012', '201201201201', '120120120120'
+        ]
+      },
+      {
+        id: 'tpl-steve', name: 'Minecraft Steve', category: 'Gaming',
+        palette: ['#e0f2fe', '#451a03', '#d99b66', '#ffffff', '#3730a3', '#a16207', '#06b6d4', '#1d4ed8'],
+        rows: [
+          '00000000000000000000', '00000011111111000000', '00000011111111000000', '00000012222221000000',
+          '00000022222222000000', '00000023422432000000', '00000022255222000000', '00000022122122000000',
+          '00000022111122000000', '00000000222200000000', '00066666666666666000', '00066666666666666000',
+          '00066666666666666000', '00022266666666222000', '00022266666666222000', '00022266666666222000',
+          '00022277777777222000', '00000077777777000000', '00000077700777000000', '00000077700777000000'
+        ]
+      },
+      {
+        id: 'tpl-robotnik', name: 'Dr. Robotnik', category: 'Gaming',
+        palette: ['#eff6ff', '#fdba74', '#2563eb', '#0f172a', '#f472b6', '#c2410c', '#dc2626', '#facc15'],
+        rows: [
+          '00000001111110000000', '00000011111111000000', '00000111111111100000', '00000122211222100000',
+          '00000122211222100000', '00000111111111100000', '00000133311333100000', '00000111144111100000',
+          '00050111444411105000', '00555555544555555500', '05555555555555555550', '00055555533555555000',
+          '00005500666600550000', '00000666677666600000', '00066666666666666000', '00066766677666766000',
+          '00066666666666666000', '00033333377333333000', '00000333333333300000', '00000333300333300000'
+        ]
+      },
+      {
+        id: 'tpl-tails', name: 'Tails', category: 'Gaming',
+        palette: ['#e0f2fe', '#f59e0b', '#d97706', '#ffffff', '#0f172a', '#2563eb', '#fbbf24'],
+        rows: [
+          '00000000000000000000', '00011000000000011000', '00013100011000131000', '00013310161001331000',
+          '00013311111111331000', '00001111111111110000', '00001111111111110000', '00011135111153111000',
+          '00011134111143111000', '00331133344333113300', '00033333333333333000', '00003333333333330000',
+          '01100001133110000110', '13310011333311001331', '13311011333311011331', '01111111333311111110',
+          '00221111133111112200', '00000011111111000000', '00000011100111000000', '00000033300333000000'
+        ]
+      },
+      {
+        id: 'tpl-vindicator', name: 'Minecraft Vindicator', category: 'Gaming',
+        palette: ['#f1f5f9', '#94a3b8', '#1e293b', '#38bdf8', '#64748b', '#0f766e', '#475569', '#78350f', '#cbd5e1'],
+        rows: [
+          '00000000000000000000', '00000011111111000000', '00000011111111000000', '00000011111111000000',
+          '00000022222222000000', '00000013211231000000', '00000011144111000000', '00000011144111000880',
+          '00000011244211008888', '00000000144100008878', '00022222555522220070', '00022266555566220070',
+          '00022266555566222770', '00011166555566111700', '00011166222266117000', '00000066222266000000',
+          '00000022222222000000', '00000022200222000000', '00000022200222000000', '00000022200222000000'
         ]
       },
 
@@ -1460,7 +1260,7 @@
         ]
       },
 
-      /* -------------------- VEHICLES & SPACE (10) -------------------- */
+      /* -------------------- VEHICLES & SPACE (13) -------------------- */
       {
         id: 'tpl-rocket', name: 'Space Rocket', category: 'Vehicles & Space',
         palette: ['#1e293b', '#f8fafc', '#ef4444', '#38bdf8', '#f59e0b', '#fde047'],
@@ -1550,6 +1350,42 @@
           '000000110000', '000000100000', '000001110000', '000001110000',
           '000111111100', '051134134110', '051143143111', '051222222210',
           '000122222100', '000000000000', '000000000000', '000000000000'
+        ]
+      },
+      {
+        id: 'tpl-excavator', name: 'Excavator', category: 'Vehicles & Space',
+        palette: ['#e0f2fe', '#facc15', '#eab308', '#38bdf8', '#334155', '#94a3b8', '#a16207'],
+        rows: [
+          '000000000000000000000000', '000000000000001110000000', '000000000000011111000000',
+          '000000000000114111100000', '000000000001110011110000', '000111111011100001110000',
+          '000133331111000000110000', '000133331110000000114000', '001133331100000000144400',
+          '001111111110000000444440', '001111111110000000440040', '002222222220000000440000',
+          '000444444400000000000000', '004444444444000000000000', '044545454544400000000000',
+          '004444444444000000000000', '666666666666666666666666', '666666666666666666666666'
+        ]
+      },
+      {
+        id: 'tpl-backhoe', name: 'Backhoe', category: 'Vehicles & Space',
+        palette: ['#e0f2fe', '#facc15', '#eab308', '#38bdf8', '#1e293b', '#94a3b8', '#a16207'],
+        rows: [
+          '000000000000000000000000', '000000000000000000000000', '000000000000000001100000',
+          '000000000000000011110000', '000000001111110110110000', '000000001333311100011000',
+          '000000001333311000011000', '000000001333310000011000', '000110111111111000044400',
+          '004111111111111100444400', '044411222222222100440000', '044400222222222000000000',
+          '000000444004444000000000', '000004454444554400000000', '000004454444554400000000',
+          '000000444004444000000000', '666666666666666666666666', '666666666666666666666666'
+        ]
+      },
+      {
+        id: 'tpl-dumptruck', name: 'Dump Truck', category: 'Vehicles & Space',
+        palette: ['#e0f2fe', '#f59e0b', '#d97706', '#38bdf8', '#1e293b', '#94a3b8', '#78350f', '#64748b'],
+        rows: [
+          '000000000000000000000000', '000000000000000000000000', '000000000000000000000000',
+          '000000000000066700000000', '000000000006676667000000', '000000000011666766600000',
+          '000111110001111111111100', '001133310000111111111100', '001133310000012222222100',
+          '011133310000001111111100', '011111111111111111111100', '012222222222222222222200',
+          '044444444444444444444400', '000444400000000444400000', '004455440000004455440000',
+          '004455440000004455440000', '000444400000000444400000', '777777777777777777777777'
         ]
       },
 
@@ -1703,280 +1539,44 @@
       }
     ];
 
-    /**
-     * BUG FIX 2: Defensively normalise every template at startup so width, height,
-     * palette, and flat Uint8Array grid are 100% valid regardless of row quirks.
-     */
-    function normalizeTemplate(raw, index) {
-      const safePalette = Array.isArray(raw.palette) && raw.palette.length > 0
-        ? raw.palette.map(c => (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#cccccc'))
-        : ['#ffffff', '#0f172a'];
-
-      const rawRows = Array.isArray(raw.rows) && raw.rows.length > 0 ? raw.rows : ['0'];
-      const height = rawRows.length;
-      const width = Math.max(1, ...rawRows.map(r => (typeof r === 'string' ? r.length : 0)));
-      const grid = new Uint8Array(width * height);
-      const maxIdx = safePalette.length - 1;
-
+    function normalizeTemplate(raw) {
+      const rows = Array.isArray(raw.rows) && raw.rows.length ? raw.rows : ['0'];
+      const height = rows.length;
+      const width = Math.max(...rows.map(r => r.length));
+      const palette = Array.isArray(raw.palette) && raw.palette.length ? raw.palette : ['#3b82f6'];
+      const grid = new Array(width * height);
       for (let y = 0; y < height; y++) {
-        const rowStr = typeof rawRows[y] === 'string' ? rawRows[y] : '';
+        const line = rows[y] || '';
         for (let x = 0; x < width; x++) {
-          const ch = x < rowStr.length ? rowStr[x] : '0';
-          const parsed = parseInt(ch, 36);
-          grid[y * width + x] = Number.isFinite(parsed) && parsed >= 0 && parsed <= maxIdx ? parsed : 0;
+          const ch = line[x] || '0';
+          const idx = parseInt(ch, 36);
+          grid[y * width + x] = (Number.isFinite(idx) && idx >= 0 && idx < palette.length) ? idx : 0;
         }
       }
-
       return {
-        id: raw.id || `tpl-${index}`,
-        name: raw.name || `Picture ${index + 1}`,
-        category: raw.category || 'Food & Fun',
-        featured: Boolean(raw.featured),
+        id: raw.id,
+        name: raw.name,
+        category: raw.category,
         width,
         height,
-        palette: safePalette,
+        palette,
         grid
       };
     }
 
     const SAMPLE_LIBRARY = RAW_SAMPLE_LIBRARY.map(normalizeTemplate);
+    const FEATURED_IDS = ['tpl-steve', 'tpl-mario', 'tpl-excavator', 'tpl-trex', 'tpl-rocket', 'tpl-sonic'];
 
     /* =========================================================================
-       2. GLOBAL STATE & COMPACT LOCALSTORAGE
+       2. STORAGE (COMPACT BITSET IN LOCALSTORAGE — PRESERVES EXISTING SAVES)
     ========================================================================= */
     const STORAGE_KEY = 'pixel_paint_library_v4';
 
-    const state = {
-      id: null,
-      title: '',
-      width: 16,
-      height: 16,
-      palette: [],
-      grid: new Uint8Array(0),
-      painted: new Uint8Array(0),
-      selectedColor: 0,
-      isPeeking: false,
-      isPanMode: false,
-      completedShown: false,
-      scale: 30,
-      offsetX: 0,
-      offsetY: 0,
-      hintCell: null
-    };
-
-    let previousView = 'home';
-    let activeCategory = 'All';
-
-    // Photo Import & Crop State
-    let sourceBitmap = null;
-    let sourceWidth = 0;
-    let sourceHeight = 0;
-    let cropRect = { x: 0, y: 0, w: 1, h: 1 };
-    let cropAspect = null;
-    let cropViewBox = { x: 0, y: 0, w: 0, h: 0 };
-    let cropDrag = null;
-    let pendingPhotoPuzzle = null;
-    let previewMode = 'pixels';
-    let previewDebounceTimer = null;
-
-    // Painting Pointer State
-    const activePointers = new Map();
-    let isDrawing = false;
-    let isDraggingPan = false;
-    let spacePressed = false;
-    let lastPanPos = null;
-    let pinchStartDist = 0;
-    let pinchStartScale = 1;
-    let pinchMidpoint = null;
-    let saveTimeout = null;
-    let hintAnimFrame = null;
-
-    /* =========================================================================
-       3. DOM REFERENCES
-    ========================================================================= */
-    const homeView = document.getElementById('homeView');
-    const libraryView = document.getElementById('libraryView');
-    const paintView = document.getElementById('paintView');
-    const wizardModal = document.getElementById('wizardModal');
-    const celebrationModal = document.getElementById('celebrationModal');
-
-    const savedSection = document.getElementById('savedSection');
-    const savedGrid = document.getElementById('savedGrid');
-    const featuredGrid = document.getElementById('featuredGrid');
-    const libraryGrid = document.getElementById('libraryGrid');
-    const categoryTabs = document.getElementById('categoryTabs');
-    const libCountBadge = document.getElementById('libCountBadge');
-
-    const choosePhotoInput = document.getElementById('choosePhotoInput');
-    const takePhotoInput = document.getElementById('takePhotoInput');
-    const openLibraryBtn = document.getElementById('openLibraryBtn');
-    const seeAllInlineBtn = document.getElementById('seeAllInlineBtn');
-    const libBackBtn = document.getElementById('libBackBtn');
-
-    const step1Pill = document.getElementById('step1Pill');
-    const step2Pill = document.getElementById('step2Pill');
-    const wizardStep1 = document.getElementById('wizardStep1');
-    const wizardStep2 = document.getElementById('wizardStep2');
-    const wizardFooter1 = document.getElementById('wizardFooter1');
-    const wizardFooter2 = document.getElementById('wizardFooter2');
-    const closeWizardBtn = document.getElementById('closeWizardBtn');
-
-    const cropStage = document.getElementById('cropStage');
-    const cropCanvas = document.getElementById('cropCanvas');
-    const cropCtx = cropCanvas.getContext('2d');
-    const aspectChips = document.getElementById('aspectChips');
-    const resetCropBtn = document.getElementById('resetCropBtn');
-    const cancelCropBtn = document.getElementById('cancelCropBtn');
-    const nextToStep2Btn = document.getElementById('nextToStep2Btn');
-
-    const previewStage = document.getElementById('previewStage');
-    const previewModeToggle = document.getElementById('previewModeToggle');
-    const setupPreviewCanvas = document.getElementById('setupPreviewCanvas');
-    const setupLoadingPill = document.getElementById('setupLoadingPill');
-    const gridSizeSlider = document.getElementById('gridSizeSlider');
-    const gridSizeLabel = document.getElementById('gridSizeLabel');
-    const sizePresets = document.getElementById('sizePresets');
-    const colorCountSlider = document.getElementById('colorCountSlider');
-    const colorCountLabel = document.getElementById('colorCountLabel');
-    const vibrancySlider = document.getElementById('vibrancySlider');
-    const vibrancyLabel = document.getElementById('vibrancyLabel');
-    const backToStep1Btn = document.getElementById('backToStep1Btn');
-    const startPhotoPaintBtn = document.getElementById('startPhotoPaintBtn');
-
-    const paintCanvas = document.getElementById('paintCanvas');
-    const ctx = paintCanvas.getContext('2d');
-    const canvasContainer = document.getElementById('canvasContainer');
-    const paletteContainer = document.getElementById('paletteContainer');
-    const puzzleTitleLabel = document.getElementById('puzzleTitleLabel');
-    const progressPercentLabel = document.getElementById('progressPercentLabel');
-    const progressBarFill = document.getElementById('progressBarFill');
-    const peekBanner = document.getElementById('peekBanner');
-
-    const backFromPaintBtn = document.getElementById('backFromPaintBtn');
-    const modeToggleBtn = document.getElementById('modeToggleBtn');
-    const modeIcon = document.getElementById('modeIcon');
-    const modeText = document.getElementById('modeText');
-    const peekBtn = document.getElementById('peekBtn');
-    const hintBtn = document.getElementById('hintBtn');
-    const soundBtn = document.getElementById('soundBtn');
-    const soundIcon = document.getElementById('soundIcon');
-    const soundLabel = document.getElementById('soundLabel');
-    const zoomInBtn = document.getElementById('zoomInBtn');
-    const zoomOutBtn = document.getElementById('zoomOutBtn');
-    const zoomFitBtn = document.getElementById('zoomFitBtn');
-
-    const completedPreviewCanvas = document.getElementById('completedPreviewCanvas');
-    const downloadPngBtn = document.getElementById('downloadPngBtn');
-    const celebrationHomeBtn = document.getElementById('celebrationHomeBtn');
-    const celebrationCloseBtn = document.getElementById('celebrationCloseBtn');
-    const confettiCanvas = document.getElementById('confettiCanvas');
-    const toastBox = document.getElementById('toastBox');
-
-    /* =========================================================================
-       4. UTILITIES, WEB AUDIO SYNTH & COMPACT BITSET STORAGE
-    ========================================================================= */
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function getAudioContext() {
-      if (!soundEnabled) return null;
-      try {
-        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextCtor) return null;
-        if (!audioCtx) audioCtx = new AudioContextCtor();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function playPaintPop() {
-      const ac = getAudioContext();
-      if (!ac) return;
-      try {
-        const now = ac.currentTime;
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.045);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-        osc.connect(gain);
-        gain.connect(ac.destination);
-        osc.start(now);
-        osc.stop(now + 0.06);
-      } catch (_) {}
-    }
-
-    function playColorCompleteChime() {
-      const ac = getAudioContext();
-      if (!ac) return;
-      try {
-        const now = ac.currentTime;
-        const notes = [523.25, 659.25]; // Cheerful C5 -> E5 two-note chime
-        notes.forEach((freq, i) => {
-          const start = now + i * 0.1;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start(start);
-          osc.stop(start + 0.3);
-        });
-      } catch (_) {}
-    }
-
-    function showToast(msg) {
-      toastBox.textContent = msg;
-      toastBox.classList.remove('hidden');
-      clearTimeout(toastBox._timer);
-      toastBox._timer = setTimeout(() => toastBox.classList.add('hidden'), 2400);
-    }
-
-    function hideLoadingOverlay() {
-      setupLoadingPill.classList.add('hidden');
-    }
-
-    function hexToRgb(hex) {
-      const n = parseInt(hex.replace('#', ''), 16);
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
-
-    function rgbToHex(r, g, b) {
-      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-    }
-
-    function getContrastText(hex) {
-      const [r, g, b] = hexToRgb(hex);
-      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#0f172a' : '#ffffff';
-    }
-
-    function encodeGrid(grid) {
-      let s = '';
-      for (let i = 0; i < grid.length; i++) s += grid[i].toString(36);
-      return s;
-    }
-
-    function decodeGrid(str) {
-      const arr = new Uint8Array(str.length);
-      for (let i = 0; i < str.length; i++) {
-        const v = parseInt(str[i], 36);
-        arr[i] = Number.isFinite(v) ? v : 0;
-      }
-      return arr;
-    }
-
-    function encodeBitset(painted) {
-      const bytes = new Uint8Array(Math.ceil(painted.length / 8));
-      for (let i = 0; i < painted.length; i++) {
-        if (painted[i]) bytes[i >> 3] |= (1 << (i & 7));
+    function encodeBitset(paintedArr) {
+      const byteLen = Math.ceil(paintedArr.length / 8);
+      const bytes = new Uint8Array(byteLen);
+      for (let i = 0; i < paintedArr.length; i++) {
+        if (paintedArr[i]) bytes[i >> 3] |= (1 << (i & 7));
       }
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -1984,10 +1584,18 @@
     }
 
     function decodeBitset(b64, len) {
-      const bin = atob(b64);
       const arr = new Uint8Array(len);
-      for (let i = 0; i < len; i++) {
-        arr[i] = (bin.charCodeAt(i >> 3) & (1 << (i & 7))) ? 1 : 0;
+      if (!b64) return arr;
+      try {
+        const bin = atob(b64);
+        for (let i = 0; i < len; i++) {
+          const byteIdx = i >> 3;
+          if (byteIdx < bin.length && (bin.charCodeAt(byteIdx) & (1 << (i & 7)))) {
+            arr[i] = 1;
+          }
+        }
+      } catch (e) {
+        console.warn('Bitset decode failed', e);
       }
       return arr;
     }
@@ -1995,1610 +1603,1596 @@
     function loadSavedLibrary() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
+        if (!raw) return {};
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        return (parsed && typeof parsed === 'object') ? parsed : {};
       } catch (e) {
-        return [];
+        return {};
       }
     }
 
-    function writeSavedLibrary(list) {
+    function saveLibraryToDisk(lib) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lib));
       } catch (e) {
-        try {
-          if (list.length > 1) {
-            list.pop();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-          }
-        } catch (err) {
-          console.warn('localStorage quota exceeded:', err);
-        }
+        showToast('Storage almost full — delete an old picture if needed');
       }
     }
 
-    function saveCurrentArtworkDebounced() {
-      if (!state.id) return;
-      clearTimeout(saveTimeout);
-      saveTimeout = setTimeout(() => {
-        try {
-          const lib = loadSavedLibrary().filter(item => item.id !== state.id);
-          let doneCount = 0;
-          for (let i = 0; i < state.painted.length; i++) {
-            if (state.painted[i]) doneCount++;
-          }
-          lib.unshift({
-            id: state.id,
-            title: state.title,
-            width: state.width,
-            height: state.height,
-            palette: state.palette,
-            gridEnc: encodeGrid(state.grid),
-            paintedEnc: encodeBitset(state.painted),
-            selectedColor: state.selectedColor,
-            pct: state.grid.length ? Math.round((doneCount / state.grid.length) * 100) : 0,
-            updatedAt: Date.now()
-          });
-          writeSavedLibrary(lib.slice(0, 24));
-        } catch (err) {
-          console.warn('Auto-save skipped:', err);
-        }
-      }, 250);
+    function saveSessionProgress(session) {
+      const lib = loadSavedLibrary();
+      let doneCount = 0;
+      for (let i = 0; i < session.painted.length; i++) {
+        if (session.painted[i]) doneCount++;
+      }
+      lib[session.id] = {
+        id: session.id,
+        name: session.name,
+        isPhoto: !!session.isPhoto,
+        width: session.width,
+        height: session.height,
+        palette: session.palette,
+        grid: session.isPhoto ? Array.from(session.grid) : null,
+        paintedB64: encodeBitset(session.painted),
+        doneCount,
+        totalCount: session.width * session.height,
+        updatedAt: Date.now()
+      };
+      saveLibraryToDisk(lib);
     }
 
-    function deleteSavedArtwork(id) {
-      const lib = loadSavedLibrary().filter(item => item.id !== id);
-      writeSavedLibrary(lib);
-      renderSavedGallery();
-      renderFeaturedTemplates();
-      if (!libraryView.classList.contains('hidden')) renderSampleLibrary();
-      showToast('Picture removed');
+    function deleteSavedPicture(id) {
+      const lib = loadSavedLibrary();
+      delete lib[id];
+      saveLibraryToDisk(lib);
     }
 
     /* =========================================================================
-       5. TEMPLATE & GALLERY RENDERING
+       3. WEB AUDIO API SOUND EFFECTS (ZERO EXTERNAL FILES)
     ========================================================================= */
-    function templateToPuzzle(tpl) {
-      return {
-        id: tpl.id,
-        title: tpl.name,
-        width: tpl.width,
-        height: tpl.height,
-        palette: [...tpl.palette],
-        grid: new Uint8Array(tpl.grid),
-        painted: new Uint8Array(tpl.grid.length),
-        selectedColor: 0
-      };
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
     }
 
-    function createTemplateCard(tpl, savedMap, sourceViewName) {
-      const saved = savedMap.get(tpl.id);
+    function playPopSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520 + Math.random() * 120, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.055);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.11, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. UI HELPERS & THUMBNAIL RENDERER
+    ========================================================================= */
+    const $ = id => document.getElementById(id);
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function showLoading(text) {
+      $('loadingText').textContent = text || 'Working…';
+      $('loadingOverlay').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+      $('loadingOverlay').classList.add('hidden');
+    }
+
+    function getContrastColor(hex) {
+      const c = hex.replace('#', '');
+      const r = parseInt(c.substr(0, 2), 16) || 0;
+      const g = parseInt(c.substr(2, 2), 16) || 0;
+      const b = parseInt(c.substr(4, 2), 16) || 0;
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 145 ? '#0f172a' : '#ffffff';
+    }
+
+    function renderThumbDataUrl(width, height, palette, grid, painted) {
+      const scale = Math.max(1, Math.floor(160 / Math.max(width, height)));
+      const c = document.createElement('canvas');
+      c.width = width * scale;
+      c.height = height * scale;
+      const ctx = c.getContext('2d');
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const i = y * width + x;
+          if (!painted || painted[i]) {
+            ctx.fillStyle = palette[grid[i]] || '#cccccc';
+          } else {
+            ctx.fillStyle = ((x + y) & 1) ? '#e2e8f0' : '#f1f5f9';
+          }
+          ctx.fillRect(x * scale, y * scale, scale, scale);
+        }
+      }
+      return c.toDataURL();
+    }
+
+    function buildCardElement(item, savedEntry, isSavedSection) {
       const card = document.createElement('div');
       card.className = 'art-card';
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
 
-      const thumbWrap = document.createElement('div');
-      thumbWrap.className = 'art-thumb-wrap';
-      const thumb = document.createElement('canvas');
-      thumb.width = tpl.width;
-      thumb.height = tpl.height;
-      thumb.className = 'pixelated';
-      const tCtx = thumb.getContext('2d');
+      const paintedArr = (savedEntry && savedEntry.paintedB64)
+        ? decodeBitset(savedEntry.paintedB64, item.width * item.height)
+        : null;
+      const thumbUrl = renderThumbDataUrl(
+        item.width,
+        item.height,
+        item.palette,
+        item.grid,
+        isSavedSection ? paintedArr : null
+      );
 
-      for (let y = 0; y < tpl.height; y++) {
-        for (let x = 0; x < tpl.width; x++) {
-          const cIdx = tpl.grid[y * tpl.width + x];
-          tCtx.fillStyle = tpl.palette[cIdx] || '#ffffff';
-          tCtx.fillRect(x, y, 1, 1);
-        }
-      }
-      thumbWrap.appendChild(thumb);
+      const total = item.width * item.height;
+      const done = savedEntry ? (savedEntry.doneCount || 0) : 0;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
-      const title = document.createElement('div');
-      title.className = 'art-title';
-      title.textContent = tpl.name;
-
-      const subRow = document.createElement('div');
-      subRow.className = 'art-sub-row';
-
-      const dimBadge = document.createElement('span');
-      dimBadge.className = 'pill-tag';
-      dimBadge.textContent = `${tpl.width}×${tpl.height}`;
-
-      const colBadge = document.createElement('span');
-      colBadge.className = 'pill-tag';
-      colBadge.textContent = `${tpl.palette.length} cols`;
-
-      subRow.appendChild(dimBadge);
-      subRow.appendChild(colBadge);
-
-      if (saved) {
-        const progBadge = document.createElement('span');
-        progBadge.className = 'pill-tag ' + (saved.pct === 100 ? 'done' : 'progress');
-        progBadge.textContent = saved.pct === 100 ? '✓ Done' : `${saved.pct}%`;
-        subRow.appendChild(progBadge);
+      let statusHtml = `<span class="pill-tag">${item.width}×${item.height}</span>`;
+      if (savedEntry && pct >= 100) {
+        statusHtml = '<span class="pill-tag done">✓ Done</span>';
+      } else if (savedEntry && done > 0) {
+        statusHtml = `<span class="pill-tag progress">${pct}%</span>`;
       }
 
-      const paintBtn = document.createElement('button');
-      paintBtn.type = 'button';
-      paintBtn.className = 'card-paint-btn';
-      paintBtn.textContent = saved && saved.pct > 0 && saved.pct < 100 ? 'Resume Paint 🎨' : 'Paint 🎨';
+      card.innerHTML = `
+        <div class="art-thumb-wrap">
+          <img class="art-thumb" src="${thumbUrl}" alt="${item.name}">
+        </div>
+        <div class="art-card-title" title="${item.name}">${item.name}</div>
+        <div class="art-card-meta">
+          <span>${item.palette.length} colours</span>
+          ${statusHtml}
+        </div>
+        <button class="card-paint-btn" type="button">${savedEntry && done > 0 && pct < 100 ? 'Resume 🎨' : 'Paint 🎨'}</button>
+      `;
 
-      const openPuzzle = () => {
-        previousView = sourceViewName;
-        if (saved) {
-          const grid = decodeGrid(saved.gridEnc);
-          startPaintingSession({
-            id: saved.id,
-            title: saved.title,
-            width: saved.width,
-            height: saved.height,
-            palette: saved.palette,
-            grid,
-            painted: decodeBitset(saved.paintedEnc, grid.length),
-            selectedColor: saved.selectedColor || 0
-          });
-        } else {
-          startPaintingSession(templateToPuzzle(tpl));
-        }
-      };
-
-      paintBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openPuzzle();
-      });
-      card.addEventListener('click', openPuzzle);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openPuzzle();
-        }
-      });
-
-      card.appendChild(thumbWrap);
-      card.appendChild(title);
-      card.appendChild(subRow);
-      card.appendChild(paintBtn);
-      return card;
-    }
-
-    function renderSavedGallery() {
-      const lib = loadSavedLibrary();
-      savedGrid.innerHTML = '';
-      if (lib.length === 0) {
-        savedSection.classList.add('hidden');
-        return;
-      }
-      savedSection.classList.remove('hidden');
-
-      lib.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'art-card';
-
+      if (isSavedSection) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'card-delete-btn';
-        delBtn.title = 'Delete picture';
+        delBtn.title = 'Delete saved picture';
         delBtn.textContent = '✕';
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          deleteSavedArtwork(item.id);
+          openDeleteModal(item.id, item.name);
         });
-
-        const thumbWrap = document.createElement('div');
-        thumbWrap.className = 'art-thumb-wrap';
-        const thumb = document.createElement('canvas');
-        thumb.width = item.width;
-        thumb.height = item.height;
-        thumb.className = 'pixelated';
-        const tCtx = thumb.getContext('2d');
-        const grid = decodeGrid(item.gridEnc);
-        const painted = decodeBitset(item.paintedEnc, grid.length);
-
-        for (let y = 0; y < item.height; y++) {
-          for (let x = 0; x < item.width; x++) {
-            const idx = y * item.width + x;
-            tCtx.fillStyle = painted[idx] ? (item.palette[grid[idx]] || '#cbd5e1') : '#e2e8f0';
-            tCtx.fillRect(x, y, 1, 1);
-          }
-        }
-        thumbWrap.appendChild(thumb);
-
-        const title = document.createElement('div');
-        title.className = 'art-title';
-        title.textContent = item.title;
-
-        const barTrack = document.createElement('div');
-        barTrack.className = 'mini-progress-track';
-        const barFill = document.createElement('div');
-        barFill.className = 'mini-progress-fill';
-        barFill.style.width = `${item.pct}%`;
-        barTrack.appendChild(barFill);
-
-        const meta = document.createElement('span');
-        meta.className = 'pill-tag ' + (item.pct === 100 ? 'done' : 'progress');
-        meta.textContent = item.pct === 100 ? '✓ Finished!' : `${item.pct}% painted`;
-
         card.appendChild(delBtn);
-        card.appendChild(thumbWrap);
-        card.appendChild(title);
-        card.appendChild(barTrack);
-        card.appendChild(meta);
+      }
 
-        card.addEventListener('click', () => {
-          previousView = 'home';
-          startPaintingSession({
-            id: item.id,
-            title: item.title,
-            width: item.width,
-            height: item.height,
-            palette: item.palette,
-            grid,
-            painted,
-            selectedColor: item.selectedColor || 0
-          });
+      card.addEventListener('click', () => {
+        startPaintingSession(item, savedEntry || null);
+      });
+
+      return card;
+    }
+
+    /* =========================================================================
+       5. HOME & SAMPLE LIBRARY VIEWS
+    ========================================================================= */
+    let activeCategory = 'All';
+    let pendingDeleteId = null;
+    let returnView = 'home';
+
+    function renderHomeView() {
+      const savedLib = loadSavedLibrary();
+      const savedEntries = Object.values(savedLib).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const savedSection = $('savedSection');
+      const savedGrid = $('savedGrid');
+      savedGrid.innerHTML = '';
+
+      if (savedEntries.length > 0) {
+        savedSection.classList.remove('hidden');
+        savedEntries.forEach(entry => {
+          let item = null;
+          if (entry.isPhoto && Array.isArray(entry.grid)) {
+            item = {
+              id: entry.id,
+              name: entry.name || 'My Photo',
+              isPhoto: true,
+              width: entry.width,
+              height: entry.height,
+              palette: entry.palette,
+              grid: entry.grid
+            };
+          } else {
+            item = SAMPLE_LIBRARY.find(t => t.id === entry.id);
+          }
+          if (item) {
+            savedGrid.appendChild(buildCardElement(item, entry, true));
+          }
         });
-        savedGrid.appendChild(card);
-      });
-    }
+      } else {
+        savedSection.classList.add('hidden');
+      }
 
-    function renderFeaturedTemplates() {
-      const savedMap = new Map(loadSavedLibrary().map(i => [i.id, i]));
+      const featuredGrid = $('featuredGrid');
       featuredGrid.innerHTML = '';
-      SAMPLE_LIBRARY.filter(t => t.featured).slice(0, 6).forEach(tpl => {
-        featuredGrid.appendChild(createTemplateCard(tpl, savedMap, 'home'));
+      FEATURED_IDS.forEach(id => {
+        const tpl = SAMPLE_LIBRARY.find(t => t.id === id);
+        if (tpl) {
+          featuredGrid.appendChild(buildCardElement(tpl, savedLib[tpl.id] || null, false));
+        }
       });
     }
 
-    function renderSampleLibrary() {
-      const savedMap = new Map(loadSavedLibrary().map(i => [i.id, i]));
-      const items = activeCategory === 'All'
+    function renderLibraryView() {
+      const savedLib = loadSavedLibrary();
+      const filtered = activeCategory === 'All'
         ? SAMPLE_LIBRARY
         : SAMPLE_LIBRARY.filter(t => t.category === activeCategory);
 
-      libCountBadge.textContent = `${items.length} Pictures`;
-      libraryGrid.innerHTML = '';
-      items.forEach(tpl => {
-        libraryGrid.appendChild(createTemplateCard(tpl, savedMap, 'library'));
+      $('libCountBadge').textContent = `${filtered.length} Picture${filtered.length === 1 ? '' : 's'}`;
+      const grid = $('libraryGrid');
+      grid.innerHTML = '';
+
+      filtered.forEach(tpl => {
+        grid.appendChild(buildCardElement(tpl, savedLib[tpl.id] || null, false));
       });
     }
 
     function showHomeView() {
-      wizardModal.classList.add('hidden');
-      celebrationModal.classList.add('hidden');
-      paintView.classList.add('hidden');
-      libraryView.classList.add('hidden');
-      homeView.classList.remove('hidden');
-      renderSavedGallery();
-      renderFeaturedTemplates();
+      stopConfetti();
+      document.body.classList.remove('lock-scroll');
+      $('homeView').classList.remove('hidden');
+      $('libraryView').classList.add('hidden');
+      $('paintView').classList.add('hidden');
+      $('completeModal').classList.add('hidden');
+      renderHomeView();
     }
 
     function showLibraryView() {
-      wizardModal.classList.add('hidden');
-      celebrationModal.classList.add('hidden');
-      homeView.classList.add('hidden');
-      paintView.classList.add('hidden');
-      libraryView.classList.remove('hidden');
-      renderSampleLibrary();
-      window.scrollTo(0, 0);
+      stopConfetti();
+      document.body.classList.remove('lock-scroll');
+      $('homeView').classList.add('hidden');
+      $('libraryView').classList.remove('hidden');
+      $('paintView').classList.add('hidden');
+      $('completeModal').classList.add('hidden');
+      renderLibraryView();
+    }
+
+    function showPaintView() {
+      document.body.classList.add('lock-scroll');
+      $('homeView').classList.add('hidden');
+      $('libraryView').classList.add('hidden');
+      $('paintView').classList.remove('hidden');
+    }
+
+    function openDeleteModal(id, name) {
+      pendingDeleteId = id;
+      $('deleteMsg').textContent = `Remove "${name}" and its saved progress?`;
+      $('deleteModal').classList.remove('hidden');
     }
 
     /* =========================================================================
-       6. 2-STEP PHOTO IMPORT WIZARD (STEP 1: ROCK-SOLID LOADER & CROPPER)
+       6. PAINTING ENGINE, ZOOM/PAN & AUTO-ADVANCE PALETTE
     ========================================================================= */
-    async function loadPhotoSafely(file) {
-      if (typeof createImageBitmap === 'function') {
-        try {
-          const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-          if (bmp && bmp.width > 0 && bmp.height > 0) return bmp;
-        } catch (_) {
-          try {
-            const bmp = await createImageBitmap(file);
-            if (bmp && bmp.width > 0 && bmp.height > 0) return bmp;
-          } catch (__) { /* fall through to Image element */ }
+    let currentSession = null;
+    const viewState = { scale: 20, offsetX: 0, offsetY: 0, minScale: 6, maxScale: 96 };
+    let hintCell = null;
+    let hintTimer = null;
+    let saveDebounceTimer = null;
+
+    function startPaintingSession(item, savedEntry) {
+      returnView = $('libraryView').classList.contains('hidden') ? 'home' : 'library';
+      const totalCells = item.width * item.height;
+      const gridArr = item.grid instanceof Uint16Array ? item.grid : Uint16Array.from(item.grid);
+      const painted = (savedEntry && savedEntry.paintedB64)
+        ? decodeBitset(savedEntry.paintedB64, totalCells)
+        : new Uint8Array(totalCells);
+
+      const colorTotals = new Array(item.palette.length).fill(0);
+      const colorDone = new Array(item.palette.length).fill(0);
+      let doneCells = 0;
+
+      for (let i = 0; i < totalCells; i++) {
+        const c = gridArr[i];
+        if (c < colorTotals.length) {
+          colorTotals[c]++;
+          if (painted[i]) {
+            colorDone[c]++;
+            doneCells++;
+          }
         }
       }
-      try {
-        return await loadViaObjectURL(file);
-      } catch (_) {
-        return await loadViaFileReader(file);
-      }
-    }
 
-    function loadViaObjectURL(file) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
-        img.src = url;
-      });
-    }
-
-    function loadViaFileReader(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handlePhotoFile(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      e.target.value = '';
-
-      try {
-        if (sourceBitmap && typeof sourceBitmap.close === 'function') {
-          try { sourceBitmap.close(); } catch (_) {}
+      let firstColor = 0;
+      for (let c = 0; c < item.palette.length; c++) {
+        if (colorTotals[c] > colorDone[c]) {
+          firstColor = c;
+          break;
         }
-        sourceBitmap = await loadPhotoSafely(file);
-        sourceWidth = sourceBitmap.naturalWidth || sourceBitmap.width || 0;
-        sourceHeight = sourceBitmap.naturalHeight || sourceBitmap.height || 0;
-
-        if (sourceWidth < 1 || sourceHeight < 1) {
-          throw new Error('Invalid image dimensions');
-        }
-
-        cropAspect = null;
-        cropRect = { x: 0, y: 0, w: 1, h: 1 };
-        updateAspectChipsUI();
-        openWizardStep(1);
-      } catch (err) {
-        console.error('Photo load failed:', err);
-        hideLoadingOverlay();
-        showToast('Could not open that photo. Please try another!');
       }
-    }
 
-    function openWizardStep(step) {
-      wizardModal.classList.remove('hidden');
-      if (step === 1) {
-        step1Pill.className = 'step-badge active';
-        step2Pill.className = 'step-badge';
-        wizardStep1.classList.remove('hidden');
-        wizardFooter1.classList.remove('hidden');
-        wizardStep2.classList.add('hidden');
-        wizardFooter2.classList.add('hidden');
-        requestAnimationFrame(() => {
-          resizeCropCanvas();
-          drawCropOverlay();
-        });
-      } else {
-        step1Pill.className = 'step-badge completed';
-        step2Pill.className = 'step-badge active';
-        wizardStep1.classList.add('hidden');
-        wizardFooter1.classList.add('hidden');
-        wizardStep2.classList.remove('hidden');
-        wizardFooter2.classList.remove('hidden');
-        schedulePhotoConversion(16);
-      }
-    }
-
-    function resizeCropCanvas() {
-      const rect = cropStage.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10 || !sourceWidth || !sourceHeight) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cropCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      cropCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      cropCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const pad = 18;
-      const availW = Math.max(40, rect.width - pad * 2);
-      const availH = Math.max(40, rect.height - pad * 2);
-      const imgAspect = sourceWidth / sourceHeight;
-      let drawW, drawH;
-      if (availW / availH > imgAspect) {
-        drawH = availH;
-        drawW = drawH * imgAspect;
-      } else {
-        drawW = availW;
-        drawH = drawW / imgAspect;
-      }
-      cropViewBox = {
-        x: (rect.width - drawW) / 2,
-        y: (rect.height - drawH) / 2,
-        w: drawW,
-        h: drawH
+      currentSession = {
+        id: item.id,
+        name: item.name,
+        isPhoto: !!item.isPhoto,
+        width: item.width,
+        height: item.height,
+        palette: item.palette.slice(),
+        grid: gridArr,
+        painted,
+        totalCells,
+        doneCells,
+        colorTotals,
+        colorDone,
+        selectedColor: firstColor,
+        peekMode: false,
+        completedModalShown: doneCells >= totalCells
       };
-    }
 
-    function applyAspectRatio(ratio) {
-      cropAspect = ratio;
-      if (ratio !== null && sourceWidth > 0 && sourceHeight > 0) {
-        const imgRatio = sourceWidth / sourceHeight;
-        let w, h;
-        if (imgRatio > ratio) {
-          h = 0.88;
-          w = (h * sourceHeight * ratio) / sourceWidth;
-        } else {
-          w = 0.88;
-          h = (w * sourceWidth / ratio) / sourceHeight;
-        }
-        w = Math.min(1, Math.max(0.12, w));
-        h = Math.min(1, Math.max(0.12, h));
-        cropRect = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
-      }
-      updateAspectChipsUI();
-      drawCropOverlay();
-    }
-
-    function updateAspectChipsUI() {
-      aspectChips.querySelectorAll('[data-aspect]').forEach(btn => {
-        const val = btn.dataset.aspect;
-        const isMatch = (val === 'free' && cropAspect === null) ||
-                        (val !== 'free' && cropAspect !== null && Math.abs(parseFloat(val) - cropAspect) < 0.01);
-        btn.classList.toggle('active', isMatch);
-      });
-    }
-
-    function getCropPixelBox() {
-      return {
-        x: cropViewBox.x + cropRect.x * cropViewBox.w,
-        y: cropViewBox.y + cropRect.y * cropViewBox.h,
-        w: cropRect.w * cropViewBox.w,
-        h: cropRect.h * cropViewBox.h
-      };
-    }
-
-    function drawCropOverlay() {
-      if (!sourceBitmap || cropViewBox.w < 1 || cropViewBox.h < 1) return;
-      const rect = cropStage.getBoundingClientRect();
-      cropCtx.clearRect(0, 0, rect.width, rect.height);
-      cropCtx.drawImage(sourceBitmap, cropViewBox.x, cropViewBox.y, cropViewBox.w, cropViewBox.h);
-
-      const box = getCropPixelBox();
-      cropCtx.fillStyle = 'rgba(15, 23, 42, 0.58)';
-      cropCtx.beginPath();
-      cropCtx.rect(cropViewBox.x, cropViewBox.y, cropViewBox.w, cropViewBox.h);
-      cropCtx.rect(box.x, box.y, box.w, box.h);
-      cropCtx.fill('evenodd');
-
-      cropCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-      cropCtx.lineWidth = 1;
-      cropCtx.beginPath();
-      cropCtx.moveTo(box.x + box.w / 3, box.y);
-      cropCtx.lineTo(box.x + box.w / 3, box.y + box.h);
-      cropCtx.moveTo(box.x + (2 * box.w) / 3, box.y);
-      cropCtx.lineTo(box.x + (2 * box.w) / 3, box.y + box.h);
-      cropCtx.moveTo(box.x, box.y + box.h / 3);
-      cropCtx.lineTo(box.x + box.w, box.y + box.h / 3);
-      cropCtx.moveTo(box.x, box.y + (2 * box.h) / 3);
-      cropCtx.lineTo(box.x + box.w, box.y + (2 * box.h) / 3);
-      cropCtx.stroke();
-
-      cropCtx.strokeStyle = '#ffffff';
-      cropCtx.lineWidth = 2.5;
-      cropCtx.strokeRect(box.x, box.y, box.w, box.h);
-
-      [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]].forEach(([cx, cy]) => {
-        cropCtx.beginPath();
-        cropCtx.arc(cx, cy, 12, 0, Math.PI * 2);
-        cropCtx.fillStyle = '#3b82f6';
-        cropCtx.fill();
-        cropCtx.lineWidth = 3;
-        cropCtx.strokeStyle = '#ffffff';
-        cropCtx.stroke();
-      });
-    }
-
-    cropCanvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      cropCanvas.setPointerCapture(e.pointerId);
-      const rect = cropCanvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const box = getCropPixelBox();
-      const hitR = 28;
-
-      const corners = [
-        { type: 'nw', x: box.x, y: box.y },
-        { type: 'ne', x: box.x + box.w, y: box.y },
-        { type: 'sw', x: box.x, y: box.y + box.h },
-        { type: 'se', x: box.x + box.w, y: box.y + box.h }
-      ];
-
-      let hitType = null;
-      for (const c of corners) {
-        if (Math.hypot(px - c.x, py - c.y) <= hitR) { hitType = c.type; break; }
-      }
-      if (!hitType && px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
-        hitType = 'move';
-      }
-      if (hitType) {
-        cropDrag = { type: hitType, startX: px, startY: py, startRect: { ...cropRect } };
-      }
-    });
-
-    cropCanvas.addEventListener('pointermove', (e) => {
-      if (!cropDrag || cropViewBox.w < 1 || cropViewBox.h < 1) return;
-      e.preventDefault();
-      const rect = cropCanvas.getBoundingClientRect();
-      const dx = (e.clientX - rect.left - cropDrag.startX) / cropViewBox.w;
-      const dy = (e.clientY - rect.top - cropDrag.startY) / cropViewBox.h;
-      const s = cropDrag.startRect;
-      const minSize = 0.12;
-
-      if (cropDrag.type === 'move') {
-        cropRect.x = Math.max(0, Math.min(1 - s.w, s.x + dx));
-        cropRect.y = Math.max(0, Math.min(1 - s.h, s.y + dy));
-      } else {
-        let x1 = s.x, y1 = s.y, x2 = s.x + s.w, y2 = s.y + s.h;
-        if (cropDrag.type.includes('w')) x1 = Math.max(0, Math.min(x2 - minSize, s.x + dx));
-        if (cropDrag.type.includes('e')) x2 = Math.min(1, Math.max(x1 + minSize, s.x + s.w + dx));
-        if (cropDrag.type.includes('n')) y1 = Math.max(0, Math.min(y2 - minSize, s.y + dy));
-        if (cropDrag.type.includes('s')) y2 = Math.min(1, Math.max(y1 + minSize, s.y + s.h + dy));
-
-        let nw = x2 - x1, nh = y2 - y1;
-        if (cropAspect !== null) {
-          const targetNormRatio = (cropAspect * sourceHeight) / sourceWidth;
-          nh = nw / targetNormRatio;
-          if (cropDrag.type.includes('n')) y1 = y2 - nh; else y2 = y1 + nh;
-          if (y1 < 0) {
-            y1 = 0; nh = y2 - y1; nw = nh * targetNormRatio;
-            if (cropDrag.type.includes('w')) x1 = x2 - nw; else x2 = x1 + nw;
-          } else if (y2 > 1) {
-            y2 = 1; nh = y2 - y1; nw = nh * targetNormRatio;
-            if (cropDrag.type.includes('w')) x1 = x2 - nw; else x2 = x1 + nw;
-          }
-          if (nw < minSize || nh < minSize || x1 < 0 || x2 > 1) return;
-        }
-        cropRect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
-      }
-      drawCropOverlay();
-    });
-
-    cropCanvas.addEventListener('pointerup', () => { cropDrag = null; });
-    cropCanvas.addEventListener('pointercancel', () => { cropDrag = null; });
-
-    /* =========================================================================
-       7. STEP 2: PROGRESSIVE DOWNSCALE + FAST TYPED-ARRAY K-MEANS++ (BUG FIX 1)
-    ========================================================================= */
-    function quantizeKMeansPlusPlus(rgbBuffer, pixelCount, requestedK) {
-      // 1. Deduplicate colours with frequency weights
-      const colorMap = new Map();
-      for (let i = 0; i < pixelCount; i++) {
-        const r = rgbBuffer[i * 3];
-        const g = rgbBuffer[i * 3 + 1];
-        const b = rgbBuffer[i * 3 + 2];
-        const key = (r << 16) | (g << 8) | b;
-        colorMap.set(key, (colorMap.get(key) || 0) + 1);
-      }
-
-      const uniqueCount = colorMap.size;
-      if (uniqueCount === 0) {
-        return { palette: ['#ffffff'], assignments: new Uint8Array(pixelCount) };
-      }
-
-      const uR = new Float32Array(uniqueCount);
-      const uG = new Float32Array(uniqueCount);
-      const uB = new Float32Array(uniqueCount);
-      const uW = new Float32Array(uniqueCount);
-      let idx = 0;
-      for (const [key, weight] of colorMap.entries()) {
-        uR[idx] = (key >> 16) & 255;
-        uG[idx] = (key >> 8) & 255;
-        uB[idx] = key & 255;
-        uW[idx] = weight;
-        idx++;
-      }
-
-      const k = Math.max(1, Math.min(requestedK, uniqueCount));
-
-      // Fast path: if unique colours <= k, no clustering needed
-      if (uniqueCount <= k) {
-        const palette = [];
-        const keyToIdx = new Map();
-        for (let i = 0; i < uniqueCount; i++) {
-          palette.push(rgbToHex(uR[i], uG[i], uB[i]));
-          keyToIdx.set((uR[i] << 16) | (uG[i] << 8) | uB[i], i);
-        }
-        const assignments = new Uint8Array(pixelCount);
-        for (let i = 0; i < pixelCount; i++) {
-          const key = (rgbBuffer[i * 3] << 16) | (rgbBuffer[i * 3 + 1] << 8) | rgbBuffer[i * 3 + 2];
-          assignments[i] = keyToIdx.get(key) || 0;
-        }
-        return { palette, assignments };
-      }
-
-      // 2. K-means++ seeding with strict totalDistance / NaN guards
-      const cR = new Float32Array(k);
-      const cG = new Float32Array(k);
-      const cB = new Float32Array(k);
-      const minDistSq = new Float32Array(uniqueCount);
-      minDistSq.fill(Infinity);
-
-      // Pick the most frequent colour as first centroid
-      let firstIdx = 0;
-      for (let i = 1; i < uniqueCount; i++) {
-        if (uW[i] > uW[firstIdx]) firstIdx = i;
-      }
-      cR[0] = uR[firstIdx];
-      cG[0] = uG[firstIdx];
-      cB[0] = uB[firstIdx];
-
-      for (let c = 1; c < k; c++) {
-        let totalDist = 0;
-        const prevR = cR[c - 1], prevG = cG[c - 1], prevB = cB[c - 1];
-        for (let i = 0; i < uniqueCount; i++) {
-          const dr = uR[i] - prevR;
-          const dg = uG[i] - prevG;
-          const db = uB[i] - prevB;
-          const d = 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db;
-          if (d < minDistSq[i]) minDistSq[i] = d;
-          totalDist += minDistSq[i] * uW[i];
-        }
-
-        let nextIdx = c % uniqueCount;
-        if (Number.isFinite(totalDist) && totalDist > 0) {
-          let target = Math.random() * totalDist;
-          for (let i = 0; i < uniqueCount; i++) {
-            target -= minDistSq[i] * uW[i];
-            if (target <= 0) {
-              nextIdx = i;
-              break;
-            }
-          }
-        }
-        cR[c] = uR[nextIdx];
-        cG[c] = uG[nextIdx];
-        cB[c] = uB[nextIdx];
-      }
-
-      // 3. Weighted Lloyd iterations (capped at 10 for <50ms speed)
-      const uAssign = new Uint8Array(uniqueCount);
-      const sumR = new Float32Array(k);
-      const sumG = new Float32Array(k);
-      const sumB = new Float32Array(k);
-      const sumW = new Float32Array(k);
-
-      for (let iter = 0; iter < 10; iter++) {
-        let changed = false;
-        sumR.fill(0); sumG.fill(0); sumB.fill(0); sumW.fill(0);
-
-        for (let i = 0; i < uniqueCount; i++) {
-          let bestC = 0;
-          let bestD = Infinity;
-          const r = uR[i], g = uG[i], b = uB[i];
-          for (let c = 0; c < k; c++) {
-            const dr = r - cR[c], dg = g - cG[c], db = b - cB[c];
-            const d = 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db;
-            if (d < bestD) { bestD = d; bestC = c; }
-          }
-          if (uAssign[i] !== bestC) {
-            uAssign[i] = bestC;
-            changed = true;
-          }
-          const w = uW[i];
-          sumR[bestC] += r * w;
-          sumG[bestC] += g * w;
-          sumB[bestC] += b * w;
-          sumW[bestC] += w;
-        }
-
-        for (let c = 0; c < k; c++) {
-          if (sumW[c] > 0) {
-            cR[c] = sumR[c] / sumW[c];
-            cG[c] = sumG[c] / sumW[c];
-            cB[c] = sumB[c] / sumW[c];
-          }
-        }
-        if (!changed) break;
-      }
-
-      // 4. Build final palette (filtering out any unused clusters) and map pixels
-      const usedMap = new Int16Array(k).fill(-1);
-      const palette = [];
-      for (let i = 0; i < uniqueCount; i++) {
-        const c = uAssign[i];
-        if (usedMap[c] === -1) {
-          usedMap[c] = palette.length;
-          palette.push(rgbToHex(cR[c], cG[c], cB[c]));
-        }
-      }
-
-      const keyToFinal = new Map();
-      for (let i = 0; i < uniqueCount; i++) {
-        const key = (uR[i] << 16) | (uG[i] << 8) | uB[i];
-        keyToFinal.set(key, usedMap[uAssign[i]]);
-      }
-
-      const assignments = new Uint8Array(pixelCount);
-      for (let i = 0; i < pixelCount; i++) {
-        const key = (rgbBuffer[i * 3] << 16) | (rgbBuffer[i * 3 + 1] << 8) | rgbBuffer[i * 3 + 2];
-        assignments[i] = keyToFinal.get(key) || 0;
-      }
-
-      return { palette, assignments };
-    }
-
-    function schedulePhotoConversion(delay = 50) {
-      clearTimeout(previewDebounceTimer);
-      setupLoadingPill.classList.remove('hidden');
-      previewDebounceTimer = setTimeout(() => {
-        requestAnimationFrame(runHighQualityPhotoConversion);
-      }, Math.max(16, delay));
-    }
-
-    function runHighQualityPhotoConversion() {
-      try {
-        if (!sourceBitmap || sourceWidth < 1 || sourceHeight < 1) {
-          throw new Error('No source image loaded');
-        }
-
-        const maxGrid = parseInt(gridSizeSlider.value, 10) || 40;
-        const colorCount = parseInt(colorCountSlider.value, 10) || 14;
-        const vibrancyPct = parseInt(vibrancySlider.value, 10) || 0;
-
-        // Guard crop coordinates strictly within natural image bounds
-        let sx = Math.floor((Number.isFinite(cropRect.x) ? cropRect.x : 0) * sourceWidth);
-        let sy = Math.floor((Number.isFinite(cropRect.y) ? cropRect.y : 0) * sourceHeight);
-        let sw = Math.floor((Number.isFinite(cropRect.w) ? cropRect.w : 1) * sourceWidth);
-        let sh = Math.floor((Number.isFinite(cropRect.h) ? cropRect.h : 1) * sourceHeight);
-
-        sx = Math.max(0, Math.min(sourceWidth - 1, sx));
-        sy = Math.max(0, Math.min(sourceHeight - 1, sy));
-        sw = Math.max(1, Math.min(sourceWidth - sx, sw));
-        sh = Math.max(1, Math.min(sourceHeight - sy, sh));
-
-        const aspect = sw / sh;
-        let gridW, gridH;
-        if (aspect >= 1) {
-          gridW = maxGrid;
-          gridH = Math.max(8, Math.round(maxGrid / aspect));
-        } else {
-          gridH = maxGrid;
-          gridW = Math.max(8, Math.round(maxGrid * aspect));
-        }
-
-        gridSizeLabel.textContent = `${gridW} × ${gridH}`;
-        colorCountLabel.textContent = `${colorCount} Colours`;
-        vibrancyLabel.textContent = `+${vibrancyPct}%`;
-
-        // Progressive halving down to <= 512px
-        const initScale = Math.max(sw, sh) > 2048 ? 0.5 : 1;
-        let curW = Math.max(gridW, Math.round(sw * initScale));
-        let curH = Math.max(gridH, Math.round(sh * initScale));
-        let curCanvas = document.createElement('canvas');
-        curCanvas.width = curW;
-        curCanvas.height = curH;
-        let cCtx = curCanvas.getContext('2d', { willReadFrequently: true });
-        cCtx.imageSmoothingEnabled = true;
-        cCtx.imageSmoothingQuality = 'high';
-        cCtx.drawImage(sourceBitmap, sx, sy, sw, sh, 0, 0, curW, curH);
-
-        while (Math.max(curW, curH) > 512 && curW > gridW * 2 && curH > gridH * 2) {
-          const nextW = Math.max(gridW, Math.round(curW / 2));
-          const nextH = Math.max(gridH, Math.round(curH / 2));
-          const nextCanvas = document.createElement('canvas');
-          nextCanvas.width = nextW;
-          nextCanvas.height = nextH;
-          const nCtx = nextCanvas.getContext('2d', { willReadFrequently: true });
-          nCtx.imageSmoothingEnabled = true;
-          nCtx.imageSmoothingQuality = 'high';
-          nCtx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
-          curCanvas = nextCanvas;
-          curW = nextW;
-          curH = nextH;
-        }
-
-        if (Math.max(curW, curH) > 512) {
-          const scale = 512 / Math.max(curW, curH);
-          const nextW = Math.max(gridW, Math.round(curW * scale));
-          const nextH = Math.max(gridH, Math.round(curH * scale));
-          const nextCanvas = document.createElement('canvas');
-          nextCanvas.width = nextW;
-          nextCanvas.height = nextH;
-          const nCtx = nextCanvas.getContext('2d', { willReadFrequently: true });
-          nCtx.imageSmoothingEnabled = true;
-          nCtx.imageSmoothingQuality = 'high';
-          nCtx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
-          curCanvas = nextCanvas;
-          curW = nextW;
-          curH = nextH;
-        }
-
-        // Exact per-cell area-averaging box filter into flat Uint8Array RGB buffer
-        const imgData = curCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, curW, curH).data;
-        const pixelCount = gridW * gridH;
-        const rgbBuffer = new Uint8Array(pixelCount * 3);
-        const cellW = curW / gridW;
-        const cellH = curH / gridH;
-        const vibFactor = vibrancyPct / 100;
-
-        for (let gy = 0; gy < gridH; gy++) {
-          const yStart = Math.floor(gy * cellH);
-          const yEnd = Math.min(curH, Math.max(yStart + 1, Math.ceil((gy + 1) * cellH)));
-          for (let gx = 0; gx < gridW; gx++) {
-            const xStart = Math.floor(gx * cellW);
-            const xEnd = Math.min(curW, Math.max(xStart + 1, Math.ceil((gx + 1) * cellW)));
-            let rSum = 0, gSum = 0, bSum = 0, count = 0;
-            for (let py = yStart; py < yEnd; py++) {
-              const rowOff = py * curW;
-              for (let px = xStart; px < xEnd; px++) {
-                const i = (rowOff + px) * 4;
-                const a = imgData[i + 3] / 255;
-                rSum += imgData[i] * a + 255 * (1 - a);
-                gSum += imgData[i + 1] * a + 255 * (1 - a);
-                bSum += imgData[i + 2] * a + 255 * (1 - a);
-                count++;
-              }
-            }
-            let r = rSum / count, g = gSum / count, b = bSum / count;
-            if (vibFactor > 0) {
-              const cBoost = 1 + vibFactor * 0.55;
-              r = (r - 128) * cBoost + 128;
-              g = (g - 128) * cBoost + 128;
-              b = (b - 128) * cBoost + 128;
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-              const sBoost = 1 + vibFactor * 1.1;
-              r = lum + (r - lum) * sBoost;
-              g = lum + (g - lum) * sBoost;
-              b = lum + (b - lum) * sBoost;
-            }
-            const outIdx = (gy * gridW + gx) * 3;
-            rgbBuffer[outIdx] = Math.max(0, Math.min(255, Math.round(r)));
-            rgbBuffer[outIdx + 1] = Math.max(0, Math.min(255, Math.round(g)));
-            rgbBuffer[outIdx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-          }
-        }
-
-        const { palette, assignments } = quantizeKMeansPlusPlus(rgbBuffer, pixelCount, colorCount);
-
-        pendingPhotoPuzzle = {
-          id: 'photo-' + Date.now(),
-          title: 'My Photo',
-          width: gridW,
-          height: gridH,
-          palette,
-          grid: assignments,
-          painted: new Uint8Array(pixelCount),
-          selectedColor: 0
-        };
-
-        renderStep2Preview();
-      } catch (err) {
-        console.error('Photo conversion error:', err);
-        showToast('Could not convert photo. Try a different crop or image.');
-      } finally {
-        hideLoadingOverlay();
-      }
-    }
-
-    function renderStep2Preview() {
-      if (!pendingPhotoPuzzle || !sourceBitmap) return;
-      const stageRect = previewStage.getBoundingClientRect();
-      if (stageRect.width < 20 || stageRect.height < 20) return;
-
-      const pad = 24;
-      const availW = Math.max(80, stageRect.width - pad);
-      const availH = Math.max(80, stageRect.height - pad);
-      const { width: gridW, height: gridH, palette, grid } = pendingPhotoPuzzle;
-      const aspect = gridW / gridH;
-
-      let cssW, cssH;
-      if (availW / availH > aspect) {
-        cssH = availH;
-        cssW = cssH * aspect;
-      } else {
-        cssW = availW;
-        cssH = cssW / aspect;
-      }
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      setupPreviewCanvas.style.width = `${Math.floor(cssW)}px`;
-      setupPreviewCanvas.style.height = `${Math.floor(cssH)}px`;
-      setupPreviewCanvas.width = Math.max(1, Math.floor(cssW * dpr));
-      setupPreviewCanvas.height = Math.max(1, Math.floor(cssH * dpr));
-
-      const pCtx = setupPreviewCanvas.getContext('2d');
-      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pCtx.clearRect(0, 0, cssW, cssH);
-
-      if (previewMode === 'original') {
-        const sx = Math.max(0, Math.min(sourceWidth - 1, Math.floor(cropRect.x * sourceWidth)));
-        const sy = Math.max(0, Math.min(sourceHeight - 1, Math.floor(cropRect.y * sourceHeight)));
-        const sw = Math.max(1, Math.min(sourceWidth - sx, Math.floor(cropRect.w * sourceWidth)));
-        const sh = Math.max(1, Math.min(sourceHeight - sy, Math.floor(cropRect.h * sourceHeight)));
-        pCtx.imageSmoothingEnabled = true;
-        pCtx.imageSmoothingQuality = 'high';
-        pCtx.drawImage(sourceBitmap, sx, sy, sw, sh, 0, 0, cssW, cssH);
-        return;
-      }
-
-      const cellW = cssW / gridW;
-      const cellH = cssH / gridH;
-
-      if (previewMode === 'pixels') {
-        for (let y = 0; y < gridH; y++) {
-          for (let x = 0; x < gridW; x++) {
-            pCtx.fillStyle = palette[grid[y * gridW + x]] || '#ffffff';
-            pCtx.fillRect(x * cellW, y * cellH, cellW + 0.5, cellH + 0.5);
-          }
-        }
-      } else {
-        pCtx.fillStyle = '#ffffff';
-        pCtx.fillRect(0, 0, cssW, cssH);
-        const fontSize = Math.max(6, Math.min(cellW * 0.55, cellH * 0.55, 18));
-        pCtx.font = `700 ${fontSize}px system-ui, sans-serif`;
-        pCtx.textAlign = 'center';
-        pCtx.textBaseline = 'middle';
-
-        for (let y = 0; y < gridH; y++) {
-          for (let x = 0; x < gridW; x++) {
-            const cIdx = grid[y * gridW + x];
-            const px = x * cellW;
-            const py = y * cellH;
-            pCtx.fillStyle = palette[cIdx] || '#e2e8f0';
-            pCtx.globalAlpha = 0.22;
-            pCtx.fillRect(px, py, cellW, cellH);
-            pCtx.globalAlpha = 1;
-            if (cellW >= 9) {
-              pCtx.fillStyle = '#0f172a';
-              pCtx.fillText(String(cIdx + 1), px + cellW / 2, py + cellH / 2 + 0.5);
-            }
-          }
-        }
-
-        pCtx.beginPath();
-        pCtx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
-        pCtx.lineWidth = 1;
-        for (let x = 0; x <= gridW; x++) {
-          const px = Math.round(x * cellW) + 0.5;
-          pCtx.moveTo(px, 0);
-          pCtx.lineTo(px, cssH);
-        }
-        for (let y = 0; y <= gridH; y++) {
-          const py = Math.round(y * cellH) + 0.5;
-          pCtx.moveTo(0, py);
-          pCtx.lineTo(cssW, py);
-        }
-        pCtx.stroke();
-      }
-    }
-
-    /* =========================================================================
-       8. PAINTING SESSION & CANVAS RENDERER (BUG FIX 2)
-    ========================================================================= */
-    function startPaintingSession(puzzle) {
-      if (!puzzle || !puzzle.width || !puzzle.height || !puzzle.palette || !puzzle.palette.length) {
-        showToast('Could not open that picture.');
-        return;
-      }
-
-      state.id = puzzle.id;
-      state.title = puzzle.title || 'Pixel Art';
-      state.width = puzzle.width;
-      state.height = puzzle.height;
-      state.palette = [...puzzle.palette];
-      state.grid = puzzle.grid instanceof Uint8Array ? new Uint8Array(puzzle.grid) : Uint8Array.from(puzzle.grid);
-      state.painted = puzzle.painted instanceof Uint8Array ? new Uint8Array(puzzle.painted) : Uint8Array.from(puzzle.painted);
-      state.selectedColor = Math.max(0, Math.min(state.palette.length - 1, puzzle.selectedColor || 0));
-      state.isPeeking = false;
-      state.isPanMode = false;
-      state.completedShown = false;
-      state.hintCell = null;
-
-      if (getRemainingForColor(state.selectedColor) === 0) {
-        const next = findNextUnfinishedColor(state.selectedColor);
-        if (next !== -1) state.selectedColor = next;
-      }
-
-      // Hide all other views & modals cleanly
-      wizardModal.classList.add('hidden');
-      celebrationModal.classList.add('hidden');
-      homeView.classList.add('hidden');
-      libraryView.classList.add('hidden');
-      paintView.classList.remove('hidden');
-
-      puzzleTitleLabel.textContent = state.title;
-      peekBanner.classList.add('hidden');
-      peekBtn.classList.remove('active-purple');
-      updateModeUI();
+      hintCell = null;
+      $('paintTitle').textContent = currentSession.name;
+      $('peekBtn').classList.remove('active');
+      showPaintView();
+      resizePaintCanvas();
+      fitCanvasToScreen();
       renderPalette();
       updateProgressUI();
-
-      requestAnimationFrame(() => {
-        resizePaintCanvas();
-        fitCanvasToScreen();
-      });
-    }
-
-    function resizePaintCanvas() {
-      const rect = canvasContainer.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      paintCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      paintCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderPaintCanvas();
     }
 
+    function resizePaintCanvas() {
+      const stage = $('canvasStage');
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+
+      const canvas = $('paintCanvas');
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const conf = $('confettiCanvas');
+      conf.width = w;
+      conf.height = h;
+    }
+
     function fitCanvasToScreen() {
-      const rect = canvasContainer.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10 || !state.width || !state.height) return;
-      const pad = 24;
-      const availW = Math.max(40, rect.width - pad * 2);
-      const availH = Math.max(40, rect.height - pad * 2);
-      state.scale = Math.max(6, Math.min(90, Math.min(availW / state.width, availH / state.height)));
-      state.offsetX = (rect.width - state.width * state.scale) / 2;
-      state.offsetY = (rect.height - state.height * state.scale) / 2;
+      if (!currentSession) return;
+      const stage = $('canvasStage');
+      const rect = stage.getBoundingClientRect();
+      const pad = 20;
+      const availW = Math.max(100, rect.width - pad * 2);
+      const availH = Math.max(100, rect.height - pad * 2);
+
+      const scale = Math.min(availW / currentSession.width, availH / currentSession.height);
+      viewState.minScale = Math.max(4, scale * 0.55);
+      viewState.maxScale = Math.max(64, scale * 6);
+      viewState.scale = scale;
+      viewState.offsetX = (rect.width - currentSession.width * scale) / 2;
+      viewState.offsetY = (rect.height - currentSession.height * scale) / 2;
       renderPaintCanvas();
     }
 
     function renderPaintCanvas() {
-      const rect = canvasContainer.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return;
+      if (!currentSession) return;
+      const canvas = $('paintCanvas');
+      const stage = $('canvasStage');
+      const rect = stage.getBoundingClientRect();
+      const ctx = canvas.getContext('2d');
 
       ctx.clearRect(0, 0, rect.width, rect.height);
-      const s = state.scale;
-      const ox = state.offsetX;
-      const oy = state.offsetY;
-      const boardW = state.width * s;
-      const boardH = state.height * s;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 0, rect.width, rect.height);
 
-      // Crisp white board backdrop with subtle shadow
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 4;
+      const { width, height, palette, grid, painted, selectedColor, peekMode } = currentSession;
+      const s = viewState.scale;
+      const ox = viewState.offsetX;
+      const oy = viewState.offsetY;
+
+      // White board shadow backdrop
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(ox, oy, boardW, boardH);
-      ctx.restore();
+      ctx.fillRect(ox - 2, oy - 2, width * s + 4, height * s + 4);
 
-      // Viewport culling for smooth 60fps on 80x80 grids
       const startX = Math.max(0, Math.floor(-ox / s));
-      const endX = Math.min(state.width - 1, Math.ceil((rect.width - ox) / s));
+      const endX = Math.min(width - 1, Math.ceil((rect.width - ox) / s));
       const startY = Math.max(0, Math.floor(-oy / s));
-      const endY = Math.min(state.height - 1, Math.ceil((rect.height - oy) / s));
+      const endY = Math.min(height - 1, Math.ceil((rect.height - oy) / s));
 
-      const showNumbers = s >= 14 && !state.isPeeking;
+      const showNumbers = !peekMode && s >= 11;
+      const showGridLines = !peekMode && s >= 7;
+
       if (showNumbers) {
-        const fontSize = Math.max(8, Math.min(s * 0.48, 22));
-        ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+        const fontSize = Math.max(8, Math.min(20, Math.floor(s * 0.48)));
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
       }
 
       for (let y = startY; y <= endY; y++) {
         const py = oy + y * s;
-        const rowOff = y * state.width;
         for (let x = startX; x <= endX; x++) {
-          const idx = rowOff + x;
-          const cIdx = state.grid[idx];
           const px = ox + x * s;
+          const idx = y * width + x;
+          const colorIdx = grid[idx];
 
-          if (state.isPeeking || state.painted[idx]) {
-            ctx.fillStyle = state.palette[cIdx] || '#ffffff';
-            ctx.fillRect(px, py, s + 0.4, s + 0.4);
+          if (peekMode || painted[idx]) {
+            ctx.fillStyle = palette[colorIdx] || '#cccccc';
+            ctx.fillRect(px, py, s + 0.5, s + 0.5);
           } else {
-            const isSelected = cIdx === state.selectedColor;
-            ctx.fillStyle = isSelected ? '#cbd5e1' : '#f8fafc';
-            ctx.fillRect(px, py, s + 0.2, s + 0.2);
+            const isSelected = colorIdx === selectedColor;
+            ctx.fillStyle = isSelected ? '#dbeafe' : (((x + y) & 1) ? '#f8fafc' : '#f1f5f9');
+            ctx.fillRect(px, py, s + 0.5, s + 0.5);
 
             if (showNumbers) {
-              ctx.fillStyle = isSelected ? '#0f172a' : '#64748b';
-              ctx.fillText(String(cIdx + 1), px + s / 2, py + s / 2 + 0.5);
+              ctx.fillStyle = isSelected ? '#1d4ed8' : '#64748b';
+              ctx.fillText(String(colorIdx + 1), px + s * 0.5, py + s * 0.52);
             }
           }
         }
       }
 
-      // Subtle grid lines when zoomed in enough
-      if (s >= 10 && !state.isPeeking) {
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+      if (showGridLines) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
         ctx.lineWidth = 1;
+        ctx.beginPath();
         for (let x = startX; x <= endX + 1; x++) {
-          const gx = Math.round(ox + x * s) + 0.5;
-          ctx.moveTo(gx, Math.max(oy, oy + startY * s));
-          ctx.lineTo(gx, Math.min(oy + boardH, oy + (endY + 1) * s));
+          const px = Math.round(ox + x * s) + 0.5;
+          ctx.moveTo(px, oy + startY * s);
+          ctx.lineTo(px, oy + (endY + 1) * s);
         }
         for (let y = startY; y <= endY + 1; y++) {
-          const gy = Math.round(oy + y * s) + 0.5;
-          ctx.moveTo(Math.max(ox, ox + startX * s), gy);
-          ctx.lineTo(Math.min(ox + boardW, ox + (endX + 1) * s), gy);
+          const py = Math.round(oy + y * s) + 0.5;
+          ctx.moveTo(ox + startX * s, py);
+          ctx.lineTo(ox + (endX + 1) * s, py);
         }
         ctx.stroke();
       }
 
-      // Pulsing Find-hint highlight
-      if (state.hintCell && !state.isPeeking) {
-        const elapsed = performance.now() - state.hintCell.startTime;
-        if (elapsed < 2200) {
-          const pulse = 0.5 + 0.5 * Math.sin(elapsed * 0.012);
-          const hx = ox + state.hintCell.x * s;
-          const hy = oy + state.hintCell.y * s;
-          ctx.save();
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 3 + pulse * 3;
-          ctx.strokeRect(hx + 1, hy + 1, s - 2, s - 2);
-          ctx.restore();
-          cancelAnimationFrame(hintAnimFrame);
-          hintAnimFrame = requestAnimationFrame(renderPaintCanvas);
-        } else {
-          state.hintCell = null;
-        }
+      // Highlight hint cell if active
+      if (hintCell !== null && !peekMode) {
+        const hx = hintCell % width;
+        const hy = Math.floor(hintCell / width);
+        const px = ox + hx * s;
+        const py = oy + hy * s;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(3, s * 0.12);
+        ctx.strokeRect(px + 1, py + 1, s - 2, s - 2);
       }
     }
 
-    function getRemainingForColor(colorIdx) {
-      let c = 0;
-      for (let i = 0; i < state.grid.length; i++) {
-        if (state.grid[i] === colorIdx && !state.painted[i]) c++;
-      }
-      return c;
-    }
-
-    function findNextUnfinishedColor(fromIdx) {
-      const len = state.palette.length;
-      for (let step = 1; step <= len; step++) {
-        const idx = (fromIdx + step) % len;
-        if (getRemainingForColor(idx) > 0) return idx;
-      }
-      return -1;
-    }
-
-    function paintAtScreenPoint(clientX, clientY) {
-      if (state.isPeeking) return;
-      const rect = paintCanvas.getBoundingClientRect();
-      const x = Math.floor((clientX - rect.left - state.offsetX) / state.scale);
-      const y = Math.floor((clientY - rect.top - state.offsetY) / state.scale);
-      if (x < 0 || x >= state.width || y < 0 || y >= state.height) return;
-
-      const idx = y * state.width + x;
-      if (state.grid[idx] === state.selectedColor && !state.painted[idx]) {
-        state.painted[idx] = 1;
-        if (state.hintCell && state.hintCell.x === x && state.hintCell.y === y) state.hintCell = null;
-
-        const finishedColor = state.selectedColor;
-        if (getRemainingForColor(finishedColor) === 0) {
-          playColorCompleteChime();
-          showToast(`Colour #${finishedColor + 1} complete! ✓`);
-          const next = findNextUnfinishedColor(finishedColor);
-          if (next !== -1) state.selectedColor = next;
-        } else {
-          playPaintPop();
-        }
-
-        renderPaintCanvas();
-        renderPalette();
-        updateProgressUI();
-        saveCurrentArtworkDebounced();
-      }
+    function updateProgressUI() {
+      if (!currentSession) return;
+      const pct = currentSession.totalCells > 0
+        ? Math.round((currentSession.doneCells / currentSession.totalCells) * 100)
+        : 0;
+      $('paintProgressFill').style.width = `${pct}%`;
+      $('paintProgressText').textContent = `${pct}%`;
     }
 
     function renderPalette() {
-      paletteContainer.innerHTML = '';
-      state.palette.forEach((hex, idx) => {
-        const rem = getRemainingForColor(idx);
-        const isDone = rem === 0;
-        const isActive = idx === state.selectedColor && !isDone;
+      if (!currentSession) return;
+      const bar = $('paletteBar');
+      bar.innerHTML = '';
 
-        const wrap = document.createElement('div');
-        wrap.className = 'swatch-item';
+      currentSession.palette.forEach((hex, idx) => {
+        const total = currentSession.colorTotals[idx] || 0;
+        if (total === 0) return;
+        const rem = total - (currentSession.colorDone[idx] || 0);
+        const isDone = rem <= 0;
+        const isSelected = idx === currentSession.selectedColor;
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `swatch-btn${isActive ? ' active' : ''}${isDone ? ' done' : ''}`;
-        btn.style.backgroundColor = hex;
-        btn.style.color = getContrastText(hex);
-        btn.textContent = String(idx + 1);
-
-        if (isDone) {
-          const tick = document.createElement('span');
-          tick.className = 'swatch-tick';
-          tick.textContent = '✓';
-          btn.appendChild(tick);
-        }
+        btn.className = 'swatch-btn' + (isSelected ? ' selected' : '') + (isDone ? ' completed' : '');
+        btn.dataset.colorIdx = String(idx);
+        btn.style.background = hex;
+        btn.style.color = getContrastColor(hex);
+        btn.innerHTML = `
+          <span>${idx + 1}</span>
+          <span class="swatch-rem">${isDone ? 'Done' : rem}</span>
+          ${isDone ? '<span class="swatch-check">✓</span>' : ''}
+        `;
 
         btn.addEventListener('click', () => {
-          state.selectedColor = idx;
-          state.isPeeking = false;
-          peekBanner.classList.add('hidden');
-          peekBtn.classList.remove('active-purple');
+          currentSession.selectedColor = idx;
+          hintCell = null;
           renderPalette();
           renderPaintCanvas();
         });
 
-        const count = document.createElement('span');
-        count.className = 'swatch-count' + (isDone ? ' done' : '');
-        count.textContent = isDone ? 'Done' : String(rem);
-
-        wrap.appendChild(btn);
-        wrap.appendChild(count);
-        paletteContainer.appendChild(wrap);
-
-        if (isActive) {
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        bar.appendChild(btn);
       });
-    }
 
-    function updateProgressUI() {
-      const total = state.grid.length;
-      let done = 0;
-      for (let i = 0; i < total; i++) if (state.painted[i]) done++;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      progressPercentLabel.textContent = `${pct}%`;
-      progressBarFill.style.width = `${pct}%`;
-
-      if (done === total && total > 0 && !state.completedShown) {
-        state.completedShown = true;
-        setTimeout(triggerCelebration, 300);
+      const activeBtn = bar.querySelector('.swatch-btn.selected');
+      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
     }
 
-    /* =========================================================================
-       9. TOUCH & MOUSE GESTURES
-    ========================================================================= */
-    paintCanvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      paintCanvas.setPointerCapture(e.pointerId);
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    function scheduleSaveProgress() {
+      if (!currentSession) return;
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        if (currentSession) saveSessionProgress(currentSession);
+      }, 250);
+    }
 
-      if (activePointers.size === 2) {
-        isDrawing = false;
-        isDraggingPan = false;
-        const pts = Array.from(activePointers.values());
-        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        pinchStartScale = state.scale;
-        pinchMidpoint = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-      } else if (activePointers.size === 1) {
-        if (e.button === 2 || e.button === 1 || spacePressed || state.isPanMode) {
-          isDraggingPan = true;
-          lastPanPos = { x: e.clientX, y: e.clientY };
-        } else {
-          isDrawing = true;
-          paintAtScreenPoint(e.clientX, e.clientY);
+    function paintAtClientPos(clientX, clientY) {
+      if (!currentSession || currentSession.peekMode) return false;
+      const rect = $('canvasStage').getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const gx = Math.floor((x - viewState.offsetX) / viewState.scale);
+      const gy = Math.floor((y - viewState.offsetY) / viewState.scale);
+
+      if (gx < 0 || gy < 0 || gx >= currentSession.width || gy >= currentSession.height) return false;
+
+      const idx = gy * currentSession.width + gx;
+      if (currentSession.painted[idx]) return false;
+
+      const c = currentSession.grid[idx];
+      if (c !== currentSession.selectedColor) return false;
+
+      currentSession.painted[idx] = 1;
+      currentSession.doneCells++;
+      currentSession.colorDone[c]++;
+      if (hintCell === idx) hintCell = null;
+
+      playPopSound();
+      updateProgressUI();
+
+      // Check if this colour is now complete -> chime + toast + auto-advance
+      const colorJustFinished = currentSession.colorDone[c] >= currentSession.colorTotals[c];
+      if (colorJustFinished) {
+        playChimeSound();
+        showToast(`Colour #${c + 1} complete! ✓`);
+        let nextColor = -1;
+        for (let step = 1; step < currentSession.palette.length; step++) {
+          const cand = (c + step) % currentSession.palette.length;
+          if (currentSession.colorTotals[cand] > currentSession.colorDone[cand]) {
+            nextColor = cand;
+            break;
+          }
+        }
+        if (nextColor !== -1) {
+          currentSession.selectedColor = nextColor;
         }
       }
-    });
 
-    paintCanvas.addEventListener('pointermove', (e) => {
-      if (!activePointers.has(e.pointerId)) return;
-      e.preventDefault();
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      renderPalette();
+      renderPaintCanvas();
+      scheduleSaveProgress();
 
-      if (activePointers.size === 2 && pinchStartDist > 0) {
-        const pts = Array.from(activePointers.values());
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        const rect = paintCanvas.getBoundingClientRect();
+      // Check full picture completion
+      if (currentSession.doneCells >= currentSession.totalCells && !currentSession.completedModalShown) {
+        currentSession.completedModalShown = true;
+        saveSessionProgress(currentSession);
+        playChimeSound();
+        launchConfetti();
+        $('completeMsg').textContent = `Awesome job! You finished "${currentSession.name}"!`;
+        setTimeout(() => $('completeModal').classList.remove('hidden'), 450);
+      }
 
-        const prevMidX = pinchMidpoint.x - rect.left;
-        const prevMidY = pinchMidpoint.y - rect.top;
-        const currMidX = mid.x - rect.left;
-        const currMidY = mid.y - rect.top;
+      return true;
+    }
 
-        const newScale = Math.max(6, Math.min(110, pinchStartScale * (dist / pinchStartDist)));
-        const worldX = (prevMidX - state.offsetX) / state.scale;
-        const worldY = (prevMidY - state.offsetY) / state.scale;
+    /* ---------- Pointer & Multi-Touch Handling for Paint Canvas ---------- */
+    const activePointers = new Map();
+    let isPanningMouse = false;
+    let lastPanPos = null;
+    let lastPinchDist = null;
+    let lastPinchMid = null;
+    let isPaintingStroke = false;
 
-        state.scale = newScale;
-        state.offsetX = currMidX - worldX * newScale;
-        state.offsetY = currMidY - worldY * newScale;
+    function setupPaintCanvasEvents() {
+      const canvas = $('paintCanvas');
 
-        pinchStartDist = dist;
-        pinchStartScale = newScale;
-        pinchMidpoint = mid;
-        renderPaintCanvas();
-      } else if (activePointers.size === 1) {
-        if (isDraggingPan && lastPanPos) {
-          state.offsetX += e.clientX - lastPanPos.x;
-          state.offsetY += e.clientY - lastPanPos.y;
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!currentSession) return;
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          isPaintingStroke = false;
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          return;
+        }
+
+        if (e.button === 1 || e.button === 2 || e.shiftKey) {
+          isPanningMouse = true;
+          lastPanPos = { x: e.clientX, y: e.clientY };
+          return;
+        }
+
+        isPaintingStroke = true;
+        paintAtClientPos(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!currentSession || !activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+
+          if (lastPinchDist && lastPinchMid) {
+            const rect = $('canvasStage').getBoundingClientRect();
+            const factor = dist / lastPinchDist;
+            const newScale = Math.max(viewState.minScale, Math.min(viewState.maxScale, viewState.scale * factor));
+            const ratio = newScale / viewState.scale;
+
+            const cx = mid.x - rect.left;
+            const cy = mid.y - rect.top;
+            viewState.offsetX = cx - (cx - viewState.offsetX) * ratio + (mid.x - lastPinchMid.x);
+            viewState.offsetY = cy - (cy - viewState.offsetY) * ratio + (mid.y - lastPinchMid.y);
+            viewState.scale = newScale;
+            renderPaintCanvas();
+          }
+
+          lastPinchDist = dist;
+          lastPinchMid = mid;
+          return;
+        }
+
+        if (isPanningMouse && lastPanPos) {
+          viewState.offsetX += (e.clientX - lastPanPos.x);
+          viewState.offsetY += (e.clientY - lastPanPos.y);
           lastPanPos = { x: e.clientX, y: e.clientY };
           renderPaintCanvas();
-        } else if (isDrawing) {
-          paintAtScreenPoint(e.clientX, e.clientY);
+          return;
+        }
+
+        if (isPaintingStroke) {
+          paintAtClientPos(e.clientX, e.clientY);
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+          lastPinchDist = null;
+          lastPinchMid = null;
+        }
+        if (activePointers.size === 0) {
+          isPaintingStroke = false;
+          isPanningMouse = false;
+          lastPanPos = null;
         }
       }
-    });
 
-    function onPaintPointerUp(e) {
-      activePointers.delete(e.pointerId);
-      if (activePointers.size < 2) { pinchStartDist = 0; pinchMidpoint = null; }
-      if (activePointers.size === 0) { isDrawing = false; isDraggingPan = false; lastPanPos = null; }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      canvas.addEventListener('wheel', (e) => {
+        if (!currentSession) return;
+        e.preventDefault();
+        const rect = $('canvasStage').getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+        const newScale = Math.max(viewState.minScale, Math.min(viewState.maxScale, viewState.scale * zoomFactor));
+        const ratio = newScale / viewState.scale;
+        viewState.offsetX = mx - (mx - viewState.offsetX) * ratio;
+        viewState.offsetY = my - (my - viewState.offsetY) * ratio;
+        viewState.scale = newScale;
+        renderPaintCanvas();
+      }, { passive: false });
     }
 
-    paintCanvas.addEventListener('pointerup', onPaintPointerUp);
-    paintCanvas.addEventListener('pointercancel', onPaintPointerUp);
-    paintCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    paintCanvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const rect = paintCanvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-      const factor = e.deltaY < 0 ? 1.15 : 0.87;
-      const newScale = Math.max(6, Math.min(110, state.scale * factor));
-      const wx = (mx - state.offsetX) / state.scale;
-      const wy = (my - state.offsetY) / state.scale;
-      state.scale = newScale;
-      state.offsetX = mx - wx * newScale;
-      state.offsetY = my - wy * newScale;
-      renderPaintCanvas();
-    }, { passive: false });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !paintView.classList.contains('hidden')) {
-        spacePressed = true;
-        paintCanvas.classList.add('pan-mode');
-      }
-    });
-    window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space') {
-        spacePressed = false;
-        if (!state.isPanMode) paintCanvas.classList.remove('pan-mode');
-      }
-    });
-
-    /* =========================================================================
-       10. TOOLBAR & CELEBRATION ACTIONS
-    ========================================================================= */
-    function zoomByCenter(factor) {
-      const rect = canvasContainer.getBoundingClientRect();
-      const cx = rect.width / 2, cy = rect.height / 2;
-      const newScale = Math.max(6, Math.min(110, state.scale * factor));
-      const wx = (cx - state.offsetX) / state.scale;
-      const wy = (cy - state.offsetY) / state.scale;
-      state.scale = newScale;
-      state.offsetX = cx - wx * newScale;
-      state.offsetY = cy - wy * newScale;
-      renderPaintCanvas();
-    }
-
-    function updateModeUI() {
-      if (state.isPanMode) {
-        modeIcon.textContent = '✋';
-        modeText.textContent = 'Move';
-        modeToggleBtn.classList.remove('active-blue');
-        modeToggleBtn.classList.add('active-amber');
-        paintCanvas.classList.add('pan-mode');
-      } else {
-        modeIcon.textContent = '🖌️';
-        modeText.textContent = 'Paint';
-        modeToggleBtn.classList.add('active-blue');
-        modeToggleBtn.classList.remove('active-amber');
-        paintCanvas.classList.remove('pan-mode');
-      }
-    }
-
-    function findHintCell() {
-      let targetIdx = -1;
-      for (let i = 0; i < state.grid.length; i++) {
-        if (state.grid[i] === state.selectedColor && !state.painted[i]) { targetIdx = i; break; }
-      }
-      if (targetIdx === -1) {
-        const next = findNextUnfinishedColor(state.selectedColor);
-        if (next === -1) { showToast('All squares are painted! 🎉'); return; }
-        state.selectedColor = next;
-        renderPalette();
-        return findHintCell();
-      }
-      const x = targetIdx % state.width;
-      const y = Math.floor(targetIdx / state.width);
-      const rect = canvasContainer.getBoundingClientRect();
-      state.scale = Math.max(state.scale, 34);
-      state.offsetX = rect.width / 2 - (x + 0.5) * state.scale;
-      state.offsetY = rect.height / 2 - (y + 0.5) * state.scale;
-      state.hintCell = { x, y, startTime: performance.now() };
-      renderPaintCanvas();
-    }
-
-    function triggerCelebration() {
-      completedPreviewCanvas.width = state.width;
-      completedPreviewCanvas.height = state.height;
-      const cCtx = completedPreviewCanvas.getContext('2d');
-      for (let y = 0; y < state.height; y++) {
-        for (let x = 0; x < state.width; x++) {
-          cCtx.fillStyle = state.palette[state.grid[y * state.width + x]] || '#ffffff';
-          cCtx.fillRect(x, y, 1, 1);
+    function findNextHintCell() {
+      if (!currentSession) return;
+      const { grid, painted, selectedColor, width } = currentSession;
+      let target = -1;
+      for (let i = 0; i < grid.length; i++) {
+        if (!painted[i] && grid[i] === selectedColor) {
+          target = i;
+          break;
         }
       }
-      celebrationModal.classList.remove('hidden');
-      runConfetti();
+      if (target === -1) {
+        showToast('All squares of this colour are done!');
+        return;
+      }
+
+      hintCell = target;
+      const gx = target % width;
+      const gy = Math.floor(target / width);
+      const rect = $('canvasStage').getBoundingClientRect();
+      viewState.scale = Math.max(viewState.scale, Math.min(viewState.maxScale, 36));
+      viewState.offsetX = rect.width / 2 - (gx + 0.5) * viewState.scale;
+      viewState.offsetY = rect.height / 2 - (gy + 0.5) * viewState.scale;
+      renderPaintCanvas();
+
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        hintCell = null;
+        renderPaintCanvas();
+      }, 2500);
+    }
+
+    /* ---------- Confetti & Export PNG ---------- */
+    let confettiRaf = null;
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      stopConfetti();
+      const canvas = $('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      const colors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+      confettiParticles = [];
+      for (let i = 0; i < 110; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          size: 6 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length]
+        });
+      }
+
+      const start = performance.now();
+      function tick(now) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (now - start < 4000) {
+          confettiRaf = requestAnimationFrame(tick);
+        } else {
+          stopConfetti();
+        }
+      }
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    function stopConfetti() {
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      confettiRaf = null;
+      const conf = $('confettiCanvas');
+      if (conf) {
+        const ctx = conf.getContext('2d');
+        ctx.clearRect(0, 0, conf.width, conf.height);
+      }
     }
 
     function downloadFinishedPng() {
-      const exportScale = Math.max(12, Math.floor(960 / Math.max(state.width, state.height)));
-      const out = document.createElement('canvas');
-      out.width = state.width * exportScale;
-      out.height = state.height * exportScale;
-      const oCtx = out.getContext('2d');
-      for (let y = 0; y < state.height; y++) {
-        for (let x = 0; x < state.width; x++) {
-          oCtx.fillStyle = state.palette[state.grid[y * state.width + x]] || '#ffffff';
-          oCtx.fillRect(x * exportScale, y * exportScale, exportScale, exportScale);
+      if (!currentSession) return;
+      const scale = Math.max(8, Math.floor(800 / Math.max(currentSession.width, currentSession.height)));
+      const c = document.createElement('canvas');
+      c.width = currentSession.width * scale;
+      c.height = currentSession.height * scale;
+      const ctx = c.getContext('2d');
+      for (let y = 0; y < currentSession.height; y++) {
+        for (let x = 0; x < currentSession.width; x++) {
+          const idx = y * currentSession.width + x;
+          ctx.fillStyle = currentSession.palette[currentSession.grid[idx]] || '#ffffff';
+          ctx.fillRect(x * scale, y * scale, scale, scale);
         }
       }
       const link = document.createElement('a');
-      link.download = `${state.title.toLowerCase().replace(/\s+/g, '-')}-pixel-art.png`;
-      link.href = out.toDataURL('image/png');
+      link.download = `${currentSession.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      link.href = c.toDataURL('image/png');
       link.click();
-      showToast('Picture saved! 🖼️');
-    }
-
-    function runConfetti() {
-      const c = confettiCanvas;
-      const cc = c.getContext('2d');
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
-      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
-      const pieces = Array.from({ length: 110 }, () => ({
-        x: Math.random() * c.width,
-        y: -20 - Math.random() * c.height * 0.5,
-        w: 8 + Math.random() * 6,
-        h: 6 + Math.random() * 6,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.2,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
-
-      let frames = 0;
-      function step() {
-        if (celebrationModal.classList.contains('hidden') || frames > 220) {
-          cc.clearRect(0, 0, c.width, c.height);
-          return;
-        }
-        cc.clearRect(0, 0, c.width, c.height);
-        pieces.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
-          cc.save();
-          cc.translate(p.x, p.y);
-          cc.rotate(p.rot);
-          cc.fillStyle = p.color;
-          cc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          cc.restore();
-        });
-        frames++;
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
     }
 
     /* =========================================================================
-       11. EVENT WIRING & BOOT
+       7. FULL-VIEWPORT 2-STEP PHOTO CROPPER & K-MEANS++ QUANTIZER
     ========================================================================= */
-    choosePhotoInput.addEventListener('change', handlePhotoFile);
-    takePhotoInput.addEventListener('change', handlePhotoFile);
+    const wizardState = {
+      srcCanvas: null,
+      srcW: 0,
+      srcH: 0,
+      fileName: 'My Photo',
+      crop: { x: 0.08, y: 0.08, w: 0.84, h: 0.84 },
+      aspect: 'free',
+      previewMode: 'pixel',
+      gridSize: 40,
+      colorCount: 12,
+      vibrancy: 15,
+      cropCanvasRect: { x: 0, y: 0, w: 0, h: 0 },
+      dragMode: null,
+      dragStart: null,
+      croppedCanvas: null,
+      result: null
+    };
 
-    openLibraryBtn.addEventListener('click', showLibraryView);
-    seeAllInlineBtn.addEventListener('click', showLibraryView);
-    libBackBtn.addEventListener('click', showHomeView);
+    async function handlePhotoSelected(file) {
+      if (!file) return;
+      showLoading('Loading photo…');
+      try {
+        let bitmap = null;
+        if (typeof createImageBitmap === 'function') {
+          try {
+            bitmap = await createImageBitmap(file);
+          } catch (e) {
+            bitmap = null;
+          }
+        }
 
-    categoryTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-cat]');
-      if (!btn) return;
-      activeCategory = btn.dataset.cat;
-      categoryTabs.querySelectorAll('.cat-pill').forEach(b => b.classList.toggle('active', b === btn));
-      renderSampleLibrary();
-    });
+        let imgW = 0;
+        let imgH = 0;
+        let source = bitmap;
 
-    aspectChips.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-aspect]');
-      if (!btn) return;
-      const val = btn.dataset.aspect;
-      applyAspectRatio(val === 'free' ? null : parseFloat(val));
-    });
+        if (!source) {
+          source = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = () => reject(new Error('Could not decode image'));
+              img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error('Could not read file'));
+            reader.readAsDataURL(file);
+          });
+        }
 
-    resetCropBtn.addEventListener('click', () => {
-      cropAspect = null;
-      cropRect = { x: 0, y: 0, w: 1, h: 1 };
-      updateAspectChipsUI();
-      drawCropOverlay();
-    });
+        imgW = source.width || source.naturalWidth;
+        imgH = source.height || source.naturalHeight;
+        if (!imgW || !imgH) throw new Error('Invalid image dimensions');
 
-    closeWizardBtn.addEventListener('click', () => {
-      hideLoadingOverlay();
-      wizardModal.classList.add('hidden');
-    });
-    cancelCropBtn.addEventListener('click', () => {
-      hideLoadingOverlay();
-      wizardModal.classList.add('hidden');
-    });
-    nextToStep2Btn.addEventListener('click', () => openWizardStep(2));
-    backToStep1Btn.addEventListener('click', () => openWizardStep(1));
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(imgW, imgH));
+        const cw = Math.max(1, Math.round(imgW * scale));
+        const ch = Math.max(1, Math.round(imgH * scale));
 
-    previewModeToggle.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-mode]');
-      if (!btn) return;
-      previewMode = btn.dataset.mode;
-      previewModeToggle.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-      renderStep2Preview();
-    });
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = cw;
+        srcCanvas.height = ch;
+        const sctx = srcCanvas.getContext('2d');
+        sctx.drawImage(source, 0, 0, cw, ch);
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
 
-    sizePresets.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-size]');
-      if (!btn) return;
-      gridSizeSlider.value = btn.dataset.size;
-      sizePresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b === btn));
-      schedulePhotoConversion(40);
-    });
+        wizardState.srcCanvas = srcCanvas;
+        wizardState.srcW = cw;
+        wizardState.srcH = ch;
+        wizardState.fileName = (file.name || 'My Photo').replace(/\.[^.]+$/, '').slice(0, 28) || 'My Photo';
+        wizardState.aspect = 'free';
+        wizardState.crop = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+        wizardState.previewMode = 'pixel';
 
-    gridSizeSlider.addEventListener('input', () => {
-      const v = gridSizeSlider.value;
-      sizePresets.querySelectorAll('.chip-btn').forEach(b => b.classList.toggle('active', b.dataset.size === v));
-      schedulePhotoConversion(60);
-    });
-    colorCountSlider.addEventListener('input', () => schedulePhotoConversion(60));
-    vibrancySlider.addEventListener('input', () => schedulePhotoConversion(60));
+        document.querySelectorAll('#cropAspectRow .dark-chip').forEach(b => {
+          b.classList.toggle('active', b.dataset.aspect === 'free');
+        });
+        document.querySelectorAll('#previewModeRow .dark-chip').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === 'pixel');
+        });
 
-    startPhotoPaintBtn.addEventListener('click', () => {
-      if (pendingPhotoPuzzle) {
-        previousView = 'home';
-        startPaintingSession(pendingPhotoPuzzle);
+        openWizardStep(1);
+      } catch (err) {
+        console.error(err);
+        showToast('Could not open that photo. Try another image.');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function openWizardStep(step) {
+      document.body.classList.add('lock-scroll');
+      $('photoWizard').classList.remove('hidden');
+      if (step === 1) {
+        $('wizardStep1').classList.remove('hidden');
+        $('wizardStep2').classList.add('hidden');
+        $('step1Chip').classList.add('active');
+        $('step2Chip').classList.remove('active');
+        requestAnimationFrame(() => renderCropCanvas());
       } else {
-        showToast('Please wait a moment for the preview to finish.');
+        $('wizardStep1').classList.add('hidden');
+        $('wizardStep2').classList.remove('hidden');
+        $('step1Chip').classList.remove('active');
+        $('step2Chip').classList.add('active');
+        runPhotoConversion();
       }
-    });
+    }
 
-    backFromPaintBtn.addEventListener('click', () => {
-      if (previousView === 'library') showLibraryView();
-      else showHomeView();
-    });
-
-    modeToggleBtn.addEventListener('click', () => {
-      state.isPanMode = !state.isPanMode;
-      updateModeUI();
-    });
-
-    peekBtn.addEventListener('click', () => {
-      state.isPeeking = !state.isPeeking;
-      peekBanner.classList.toggle('hidden', !state.isPeeking);
-      peekBtn.classList.toggle('active-purple', state.isPeeking);
-      renderPaintCanvas();
-    });
-
-    hintBtn.addEventListener('click', findHintCell);
-    soundBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-      soundLabel.textContent = soundEnabled ? 'Sound' : 'Muted';
-      soundBtn.classList.toggle('active-blue', soundEnabled);
-      showToast(soundEnabled ? 'Sound effects on 🔊' : 'Sound muted 🔇');
-    });
-    zoomInBtn.addEventListener('click', () => zoomByCenter(1.25));
-    zoomOutBtn.addEventListener('click', () => zoomByCenter(0.8));
-    zoomFitBtn.addEventListener('click', fitCanvasToScreen);
-
-    downloadPngBtn.addEventListener('click', downloadFinishedPng);
-    celebrationHomeBtn.addEventListener('click', showHomeView);
-    celebrationCloseBtn.addEventListener('click', () => celebrationModal.classList.add('hidden'));
-
-    new ResizeObserver(() => {
-      if (!paintView.classList.contains('hidden')) resizePaintCanvas();
-    }).observe(canvasContainer);
-
-    new ResizeObserver(() => {
-      if (!wizardModal.classList.contains('hidden') && !wizardStep1.classList.contains('hidden') && sourceBitmap) {
-        resizeCropCanvas();
-        drawCropOverlay();
+    function closeWizard() {
+      $('photoWizard').classList.add('hidden');
+      if ($('paintView').classList.contains('hidden')) {
+        document.body.classList.remove('lock-scroll');
       }
-    }).observe(cropStage);
+    }
 
-    new ResizeObserver(() => {
-      if (!wizardModal.classList.contains('hidden') && !wizardStep2.classList.contains('hidden') && pendingPhotoPuzzle) {
+    function applyCropAspect(aspectKey) {
+      wizardState.aspect = aspectKey;
+      if (aspectKey === 'full') {
+        wizardState.crop = { x: 0, y: 0, w: 1, h: 1 };
+        renderCropCanvas();
+        return;
+      }
+      if (aspectKey === 'free') {
+        renderCropCanvas();
+        return;
+      }
+      const targetRatio = parseFloat(aspectKey);
+      const imgRatio = wizardState.srcW / wizardState.srcH;
+      let w = 0.85;
+      let h = (w * imgRatio) / targetRatio;
+      if (h > 0.85) {
+        h = 0.85;
+        w = (h * targetRatio) / imgRatio;
+      }
+      wizardState.crop = {
+        x: (1 - w) / 2,
+        y: (1 - h) / 2,
+        w,
+        h
+      };
+      renderCropCanvas();
+    }
+
+    function renderCropCanvas() {
+      if (!wizardState.srcCanvas) return;
+      const stage = $('cropStage');
+      const rect = stage.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const canvas = $('cropCanvas');
+      const pad = 16;
+      const availW = Math.max(80, rect.width - pad * 2);
+      const availH = Math.max(80, rect.height - pad * 2);
+      const scale = Math.min(availW / wizardState.srcW, availH / wizardState.srcH);
+      const drawW = Math.round(wizardState.srcW * scale);
+      const drawH = Math.round(wizardState.srcH * scale);
+
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      const dx = Math.round((canvas.width - drawW) / 2);
+      const dy = Math.round((canvas.height - drawH) / 2);
+      wizardState.cropCanvasRect = { x: dx, y: dy, w: drawW, h: drawH };
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(wizardState.srcCanvas, dx, dy, drawW, drawH);
+
+      const cx = dx + wizardState.crop.x * drawW;
+      const cy = dy + wizardState.crop.y * drawH;
+      const cw = wizardState.crop.w * drawW;
+      const ch = wizardState.crop.h * drawH;
+
+      // Darkened mask outside crop area
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
+      ctx.fillRect(dx, dy, drawW, cy - dy);
+      ctx.fillRect(dx, cy + ch, drawW, dy + drawH - (cy + ch));
+      ctx.fillRect(dx, cy, cx - dx, ch);
+      ctx.fillRect(cx + cw, cy, dx + drawW - (cx + cw), ch);
+
+      // Rule of thirds lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + cw / 3, cy); ctx.lineTo(cx + cw / 3, cy + ch);
+      ctx.moveTo(cx + (2 * cw) / 3, cy); ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
+      ctx.moveTo(cx, cy + ch / 3); ctx.lineTo(cx + cw, cy + ch / 3);
+      ctx.moveTo(cx, cy + (2 * ch) / 3); ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
+      ctx.stroke();
+
+      // Bright crop border
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx, cy, cw, ch);
+
+      // 4 Large touch handles
+      const corners = [
+        [cx, cy],
+        [cx + cw, cy],
+        [cx, cy + ch],
+        [cx + cw, cy + ch]
+      ];
+      corners.forEach(([hx, hy]) => {
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+    }
+
+    function setupCropCanvasEvents() {
+      const canvas = $('cropCanvas');
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!wizardState.srcCanvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const r = wizardState.cropCanvasRect;
+        const cx = r.x + wizardState.crop.x * r.w;
+        const cy = r.y + wizardState.crop.y * r.h;
+        const cw = wizardState.crop.w * r.w;
+        const ch = wizardState.crop.h * r.h;
+
+        const hit = 26;
+        let mode = null;
+        if (Math.hypot(px - cx, py - cy) < hit) mode = 'tl';
+        else if (Math.hypot(px - (cx + cw), py - cy) < hit) mode = 'tr';
+        else if (Math.hypot(px - cx, py - (cy + ch)) < hit) mode = 'bl';
+        else if (Math.hypot(px - (cx + cw), py - (cy + ch)) < hit) mode = 'br';
+        else if (px >= cx && px <= cx + cw && py >= cy && py <= cy + ch) mode = 'move';
+
+        if (!mode) return;
+        canvas.setPointerCapture(e.pointerId);
+        wizardState.dragMode = mode;
+        wizardState.dragStart = { px, py, crop: { ...wizardState.crop } };
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!wizardState.dragMode || !wizardState.dragStart) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const r = wizardState.cropCanvasRect;
+        const dx = (px - wizardState.dragStart.px) / r.w;
+        const dy = (py - wizardState.dragStart.py) / r.h;
+        const orig = wizardState.dragStart.crop;
+        const minSize = 0.12;
+        let { x, y, w, h } = orig;
+
+        if (wizardState.dragMode === 'move') {
+          x = Math.max(0, Math.min(1 - w, orig.x + dx));
+          y = Math.max(0, Math.min(1 - h, orig.y + dy));
+        } else {
+          if (wizardState.dragMode.includes('l')) {
+            const nx = Math.max(0, Math.min(orig.x + orig.w - minSize, orig.x + dx));
+            w = orig.x + orig.w - nx;
+            x = nx;
+          }
+          if (wizardState.dragMode.includes('r')) {
+            w = Math.max(minSize, Math.min(1 - orig.x, orig.w + dx));
+          }
+          if (wizardState.dragMode.includes('t')) {
+            const ny = Math.max(0, Math.min(orig.y + orig.h - minSize, orig.y + dy));
+            h = orig.y + orig.h - ny;
+            y = ny;
+          }
+          if (wizardState.dragMode.includes('b')) {
+            h = Math.max(minSize, Math.min(1 - orig.y, orig.h + dy));
+          }
+
+          if (wizardState.aspect !== 'free' && wizardState.aspect !== 'full') {
+            const targetRatio = parseFloat(wizardState.aspect);
+            const imgRatio = wizardState.srcW / wizardState.srcH;
+            h = (w * imgRatio) / targetRatio;
+            if (y + h > 1) {
+              h = 1 - y;
+              w = (h * targetRatio) / imgRatio;
+            }
+          }
+        }
+
+        wizardState.crop = { x, y, w, h };
+        renderCropCanvas();
+      });
+
+      function endDrag() {
+        wizardState.dragMode = null;
+        wizardState.dragStart = null;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+    }
+
+    function boostVibrancy(r, g, b, boostPct) {
+      if (boostPct <= 0) return [r, g, b];
+      const avg = (r + g + b) / 3;
+      const factor = 1 + (boostPct / 100) * 1.4;
+      return [
+        Math.max(0, Math.min(255, Math.round(avg + (r - avg) * factor))),
+        Math.max(0, Math.min(255, Math.round(avg + (g - avg) * factor))),
+        Math.max(0, Math.min(255, Math.round(avg + (b - avg) * factor)))
+      ];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function quantizeKMeansPlusPlus(rgbFlat, pixelCount, targetK) {
+      // Deduplicate unique colours so k never exceeds unique count
+      const uniqueMap = new Map();
+      for (let i = 0; i < pixelCount; i++) {
+        const r = rgbFlat[i * 3];
+        const g = rgbFlat[i * 3 + 1];
+        const b = rgbFlat[i * 3 + 2];
+        const key = (r << 16) | (g << 8) | b;
+        uniqueMap.set(key, (uniqueMap.get(key) || 0) + 1);
+      }
+
+      const uniqueKeys = Array.from(uniqueMap.keys());
+      const k = Math.max(1, Math.min(targetK, uniqueKeys.length));
+      const centroids = new Float64Array(k * 3);
+
+      // K-means++ initialization
+      const firstKey = uniqueKeys[Math.floor(uniqueKeys.length / 2)];
+      centroids[0] = (firstKey >> 16) & 255;
+      centroids[1] = (firstKey >> 8) & 255;
+      centroids[2] = firstKey & 255;
+
+      const minDistSq = new Float64Array(uniqueKeys.length);
+      minDistSq.fill(Infinity);
+
+      for (let c = 1; c < k; c++) {
+        const prevR = centroids[(c - 1) * 3];
+        const prevG = centroids[(c - 1) * 3 + 1];
+        const prevB = centroids[(c - 1) * 3 + 2];
+        let totalDist = 0;
+
+        for (let i = 0; i < uniqueKeys.length; i++) {
+          const key = uniqueKeys[i];
+          const dr = ((key >> 16) & 255) - prevR;
+          const dg = ((key >> 8) & 255) - prevG;
+          const db = (key & 255) - prevB;
+          const d2 = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+          if (d2 < minDistSq[i]) minDistSq[i] = d2;
+          totalDist += minDistSq[i];
+        }
+
+        let chosenIdx = c % uniqueKeys.length;
+        if (totalDist > 0 && Number.isFinite(totalDist)) {
+          let threshold = Math.random() * totalDist;
+          for (let i = 0; i < uniqueKeys.length; i++) {
+            threshold -= minDistSq[i];
+            if (threshold <= 0) {
+              chosenIdx = i;
+              break;
+            }
+          }
+        }
+        const ck = uniqueKeys[chosenIdx];
+        centroids[c * 3] = (ck >> 16) & 255;
+        centroids[c * 3 + 1] = (ck >> 8) & 255;
+        centroids[c * 3 + 2] = ck & 255;
+      }
+
+      const assignments = new Uint16Array(pixelCount);
+      const sumR = new Float64Array(k);
+      const sumG = new Float64Array(k);
+      const sumB = new Float64Array(k);
+      const counts = new Uint32Array(k);
+
+      for (let iter = 0; iter < 10; iter++) {
+        sumR.fill(0);
+        sumG.fill(0);
+        sumB.fill(0);
+        counts.fill(0);
+        let changed = false;
+
+        for (let i = 0; i < pixelCount; i++) {
+          const r = rgbFlat[i * 3];
+          const g = rgbFlat[i * 3 + 1];
+          const b = rgbFlat[i * 3 + 2];
+          let bestC = 0;
+          let bestDist = Infinity;
+
+          for (let c = 0; c < k; c++) {
+            const dr = r - centroids[c * 3];
+            const dg = g - centroids[c * 3 + 1];
+            const db = b - centroids[c * 3 + 2];
+            const d = 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+            if (d < bestDist) {
+              bestDist = d;
+              bestC = c;
+            }
+          }
+
+          if (assignments[i] !== bestC) {
+            assignments[i] = bestC;
+            changed = true;
+          }
+          sumR[bestC] += r;
+          sumG[bestC] += g;
+          sumB[bestC] += b;
+          counts[bestC]++;
+        }
+
+        for (let c = 0; c < k; c++) {
+          if (counts[c] > 0) {
+            centroids[c * 3] = sumR[c] / counts[c];
+            centroids[c * 3 + 1] = sumG[c] / counts[c];
+            centroids[c * 3 + 2] = sumB[c] / counts[c];
+          }
+        }
+        if (!changed) break;
+      }
+
+      // Compact out any empty clusters and build final palette
+      const remap = new Int32Array(k).fill(-1);
+      const palette = [];
+      for (let i = 0; i < pixelCount; i++) {
+        const c = assignments[i];
+        if (remap[c] === -1) {
+          remap[c] = palette.length;
+          palette.push(rgbToHex(centroids[c * 3], centroids[c * 3 + 1], centroids[c * 3 + 2]));
+        }
+        assignments[i] = remap[c];
+      }
+
+      return { palette, grid: assignments };
+    }
+
+    function runPhotoConversion() {
+      if (!wizardState.srcCanvas) return;
+      showLoading('Converting pixels…');
+
+      setTimeout(() => {
+        try {
+          const sx = Math.round(wizardState.crop.x * wizardState.srcW);
+          const sy = Math.round(wizardState.crop.y * wizardState.srcH);
+          const sw = Math.max(8, Math.round(wizardState.crop.w * wizardState.srcW));
+          const sh = Math.max(8, Math.round(wizardState.crop.h * wizardState.srcH));
+
+          // Progressive halving down to <= 512px for crisp anti-aliased scaling
+          let work = document.createElement('canvas');
+          work.width = sw;
+          work.height = sh;
+          work.getContext('2d').drawImage(wizardState.srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          wizardState.croppedCanvas = work;
+
+          while (work.width > 512 || work.height > 512) {
+            const next = document.createElement('canvas');
+            next.width = Math.max(1, Math.round(work.width / 2));
+            next.height = Math.max(1, Math.round(work.height / 2));
+            next.getContext('2d').drawImage(work, 0, 0, next.width, next.height);
+            work = next;
+          }
+
+          const maxGrid = wizardState.gridSize;
+          const aspect = sw / sh;
+          let gridW = maxGrid;
+          let gridH = maxGrid;
+          if (aspect >= 1) {
+            gridW = maxGrid;
+            gridH = Math.max(12, Math.round(maxGrid / aspect));
+          } else {
+            gridH = maxGrid;
+            gridW = Math.max(12, Math.round(maxGrid * aspect));
+          }
+
+          // Exact per-cell area-averaging box filter
+          const wctx = work.getContext('2d');
+          const imgData = wctx.getImageData(0, 0, work.width, work.height).data;
+          const cellCount = gridW * gridH;
+          const rgbFlat = new Uint8Array(cellCount * 3);
+
+          for (let gy = 0; gy < gridH; gy++) {
+            const y0 = Math.floor((gy * work.height) / gridH);
+            const y1 = Math.max(y0 + 1, Math.floor(((gy + 1) * work.height) / gridH));
+            for (let gx = 0; gx < gridW; gx++) {
+              const x0 = Math.floor((gx * work.width) / gridW);
+              const x1 = Math.max(x0 + 1, Math.floor(((gx + 1) * work.width) / gridW));
+              let sr = 0, sg = 0, sb = 0, n = 0;
+              for (let py = y0; py < y1; py++) {
+                for (let px = x0; px < x1; px++) {
+                  const p = (py * work.width + px) * 4;
+                  sr += imgData[p];
+                  sg += imgData[p + 1];
+                  sb += imgData[p + 2];
+                  n++;
+                }
+              }
+              const [r, g, b] = boostVibrancy(sr / n, sg / n, sb / n, wizardState.vibrancy);
+              const idx = (gy * gridW + gx) * 3;
+              rgbFlat[idx] = r;
+              rgbFlat[idx + 1] = g;
+              rgbFlat[idx + 2] = b;
+            }
+          }
+
+          const quant = quantizeKMeansPlusPlus(rgbFlat, cellCount, wizardState.colorCount);
+          wizardState.result = {
+            width: gridW,
+            height: gridH,
+            palette: quant.palette,
+            grid: quant.grid
+          };
+
+          $('previewDimsInfo').textContent = `Grid: ${gridW} × ${gridH} (${quant.palette.length} colours)`;
+          renderStep2Preview();
+        } catch (err) {
+          console.error('Conversion failed:', err);
+          showToast('Something went wrong converting that photo.');
+        } finally {
+          hideLoading();
+        }
+      }, 30);
+    }
+
+    function renderStep2Preview() {
+      if (!wizardState.result) return;
+      const stage = $('previewStage');
+      const rect = stage.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const canvas = $('previewCanvas');
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const { width, height, palette, grid } = wizardState.result;
+      const pad = 14;
+      const scale = Math.min((canvas.width - pad * 2) / width, (canvas.height - pad * 2) / height);
+      const drawW = width * scale;
+      const drawH = height * scale;
+      const ox = (canvas.width - drawW) / 2;
+      const oy = (canvas.height - drawH) / 2;
+
+      if (wizardState.previewMode === 'original' && wizardState.croppedCanvas) {
+        ctx.drawImage(wizardState.croppedCanvas, ox, oy, drawW, drawH);
+        return;
+      }
+
+      const showNumbers = wizardState.previewMode === 'numbers';
+      const fontSize = Math.max(7, Math.min(15, Math.floor(scale * 0.46)));
+      if (showNumbers) {
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+      }
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const idx = y * width + x;
+          const c = grid[idx];
+          const px = ox + x * scale;
+          const py = oy + y * scale;
+          if (showNumbers) {
+            ctx.fillStyle = ((x + y) & 1) ? '#f8fafc' : '#e2e8f0';
+            ctx.fillRect(px, py, scale + 0.5, scale + 0.5);
+            if (scale >= 9) {
+              ctx.fillStyle = '#334155';
+              ctx.fillText(String(c + 1), px + scale * 0.5, py + scale * 0.52);
+            }
+          } else {
+            ctx.fillStyle = palette[c] || '#cccccc';
+            ctx.fillRect(px, py, scale + 0.5, scale + 0.5);
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. EVENT WIRING & INITIALIZATION
+    ========================================================================= */
+    function initApp() {
+      // Home actions
+      $('choosePhotoBtn').addEventListener('click', () => {
+        $('photoFileInput').value = '';
+        $('photoFileInput').click();
+      });
+      $('takePhotoBtn').addEventListener('click', () => {
+        $('cameraFileInput').value = '';
+        $('cameraFileInput').click();
+      });
+      $('photoFileInput').addEventListener('change', e => handlePhotoSelected(e.target.files[0]));
+      $('cameraFileInput').addEventListener('change', e => handlePhotoSelected(e.target.files[0]));
+
+      $('openLibraryBtn').addEventListener('click', showLibraryView);
+      $('seeAllInlineBtn').addEventListener('click', showLibraryView);
+      $('libBackBtn').addEventListener('click', showHomeView);
+
+      // Category filter tabs
+      $('categoryTabs').addEventListener('click', (e) => {
+        const pill = e.target.closest('.cat-pill');
+        if (!pill) return;
+        activeCategory = pill.dataset.cat;
+        document.querySelectorAll('#categoryTabs .cat-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderLibraryView();
+      });
+
+      // Painting top bar tools
+      $('paintBackBtn').addEventListener('click', () => {
+        if (currentSession) saveSessionProgress(currentSession);
+        if (returnView === 'library') showLibraryView();
+        else showHomeView();
+      });
+      $('findHintBtn').addEventListener('click', findNextHintCell);
+      $('peekBtn').addEventListener('click', () => {
+        if (!currentSession) return;
+        currentSession.peekMode = !currentSession.peekMode;
+        $('peekBtn').classList.toggle('active', currentSession.peekMode);
+        renderPaintCanvas();
+      });
+      $('soundBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        $('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        $('soundBtn').classList.toggle('active', soundEnabled);
+        if (soundEnabled) playPopSound();
+      });
+      $('resetZoomBtn').addEventListener('click', fitCanvasToScreen);
+
+      // Completion & Delete modals
+      $('downloadPngBtn').addEventListener('click', downloadFinishedPng);
+      $('completeHomeBtn').addEventListener('click', showHomeView);
+      $('deleteCancelBtn').addEventListener('click', () => {
+        pendingDeleteId = null;
+        $('deleteModal').classList.add('hidden');
+      });
+      $('deleteConfirmBtn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          deleteSavedPicture(pendingDeleteId);
+          pendingDeleteId = null;
+          renderHomeView();
+          if (!$('libraryView').classList.contains('hidden')) renderLibraryView();
+          showToast('Picture deleted');
+        }
+        $('deleteModal').classList.add('hidden');
+      });
+
+      // Photo Wizard controls
+      $('wizardCancelBtn').addEventListener('click', closeWizard);
+      $('cropNextBtn').addEventListener('click', () => openWizardStep(2));
+      $('step2BackBtn').addEventListener('click', () => openWizardStep(1));
+
+      $('cropAspectRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('.dark-chip');
+        if (!btn) return;
+        document.querySelectorAll('#cropAspectRow .dark-chip').forEach(b => b.classList.toggle('active', b === btn));
+        applyCropAspect(btn.dataset.aspect);
+      });
+
+      $('previewModeRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('.dark-chip');
+        if (!btn) return;
+        wizardState.previewMode = btn.dataset.mode;
+        document.querySelectorAll('#previewModeRow .dark-chip').forEach(b => b.classList.toggle('active', b === btn));
         renderStep2Preview();
-      }
-    }).observe(previewStage);
+      });
 
-    window.onload = () => {
-      renderSavedGallery();
-      renderFeaturedTemplates();
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      let convertDebounce = null;
+      function queueReconvert() {
+        clearTimeout(convertDebounce);
+        convertDebounce = setTimeout(runPhotoConversion, 140);
+      }
+
+      $('gridSizeSlider').addEventListener('input', (e) => {
+        wizardState.gridSize = parseInt(e.target.value, 10);
+        $('gridSizeVal').textContent = `${wizardState.gridSize} px`;
+        document.querySelectorAll('#gridPresetRow .dark-chip').forEach(b => {
+          b.classList.toggle('active', parseInt(b.dataset.size, 10) === wizardState.gridSize);
+        });
+        queueReconvert();
+      });
+
+      $('gridPresetRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('.dark-chip');
+        if (!btn) return;
+        const size = parseInt(btn.dataset.size, 10);
+        wizardState.gridSize = size;
+        $('gridSizeSlider').value = String(size);
+        $('gridSizeVal').textContent = `${size} px`;
+        document.querySelectorAll('#gridPresetRow .dark-chip').forEach(b => b.classList.toggle('active', b === btn));
+        runPhotoConversion();
+      });
+
+      $('colorCountSlider').addEventListener('input', (e) => {
+        wizardState.colorCount = parseInt(e.target.value, 10);
+        $('colorCountVal').textContent = String(wizardState.colorCount);
+        queueReconvert();
+      });
+
+      $('vibrancySlider').addEventListener('input', (e) => {
+        wizardState.vibrancy = parseInt(e.target.value, 10);
+        $('vibrancyVal').textContent = `+${wizardState.vibrancy}%`;
+        queueReconvert();
+      });
+
+      $('startPhotoPaintBtn').addEventListener('click', () => {
+        if (!wizardState.result) return;
+        const item = {
+          id: 'photo-' + Date.now(),
+          name: wizardState.fileName,
+          isPhoto: true,
+          width: wizardState.result.width,
+          height: wizardState.result.height,
+          palette: wizardState.result.palette.slice(),
+          grid: Uint16Array.from(wizardState.result.grid)
+        };
+        closeWizard();
+        startPaintingSession(item, null);
+        saveSessionProgress(currentSession);
+      });
+
+      setupPaintCanvasEvents();
+      setupCropCanvasEvents();
+
+      // Keep canvases responsive on resize / orientation change
+      window.addEventListener('resize', () => {
+        if (!$('paintView').classList.contains('hidden')) {
+          resizePaintCanvas();
+          renderPaintCanvas();
+        }
+        if (!$('photoWizard').classList.contains('hidden')) {
+          if (!$('wizardStep1').classList.contains('hidden')) renderCropCanvas();
+          else renderStep2Preview();
+        }
+      });
+
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => {
+          if (!$('photoWizard').classList.contains('hidden')) {
+            if (!$('wizardStep1').classList.contains('hidden')) renderCropCanvas();
+            else renderStep2Preview();
+          }
+        });
+        ro.observe($('cropStage'));
+        ro.observe($('previewStage'));
+      }
+
+      // Register offline Service Worker on http/https origins
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-    };
+
+      renderHomeView();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
