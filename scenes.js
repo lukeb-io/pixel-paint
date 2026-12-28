@@ -18,7 +18,7 @@ const STARTER_SCENES = [
   { id: 'scene-minecraft', name: 'Minecraft Night Forest', emoji: '🌲', desc: 'Blocky night trees, square moon & torches' },
   { id: 'scene-garden', name: 'Garden', emoji: '🌷', desc: 'Picket fence, shed, flowerbeds, pond & butterflies' },
   { id: 'scene-musicshow', name: 'Music Show', emoji: '🎸', desc: 'Concert stage, spotlights, speakers & crowd' },
-  { id: 'scene-bowserscastle', name: "Bowser's Castle", emoji: '🔥', desc: 'Dark fortress, fiery arches, chains & lava moat' },
+  { id: 'scene-bowserscastle', name: "Bowser's Castle", emoji: '🔥', desc: 'Volcanic fortress, spiked towers, bridge & lava moat' },
   { id: 'scene-mansion', name: 'Minecraft Woodland Mansion', emoji: '🏚️', desc: 'Oak pillars, birch walls, bookshelf, banner & carpet' }
 ];
 
@@ -600,122 +600,183 @@ function getSceneBackgroundCanvas(sceneId) {
       pxRect(ctx, gx, gy, 1, 1, '#ffffff');
     });
   } else if (sceneId === 'scene-bowserscastle') {
-    // Dark stone fortress walls
-    pxRect(ctx, 0, 0, 96, 49, '#1a1826');
-    for (let y = 6; y < 48; y += 4) {
-      const off = (y % 8 === 0) ? 0 : 4;
-      for (let x = -4; x < 96; x += 8) {
-        const shade = ((x + y) % 16 === 0) ? '#2b2740' : '#221f33';
-        pxRect(ctx, x + off, y, 7, 3, shade);
-        if ((x + y * 3) % 24 === 0) pxRect(ctx, x + off, y, 6, 1, '#383352');
+    // Dramatic stormy volcanic night sky
+    pxRect(ctx, 0, 0, 96, 8, '#12091f');
+    pxRect(ctx, 0, 8, 96, 8, '#24102b');
+    pxRect(ctx, 0, 16, 96, 8, '#451423');
+    pxRect(ctx, 0, 24, 96, 8, '#7c1d1d');
+    pxRect(ctx, 0, 32, 96, 8, '#b91c1c');
+    pxRect(ctx, 0, 40, 96, 10, '#ea580c');
+    // Stormy ash clouds underlit by volcanic glow
+    pxCloud(ctx, 2, 4, 1, '#221730', '#7f1d1d');
+    pxCloud(ctx, 29, 3, 1, '#221730', '#7f1d1d');
+    pxCloud(ctx, 79, 5, 1, '#221730', '#7f1d1d');
+    // Distant jagged volcanic crags on horizon
+    for (let x = 22; x < 44; x++) {
+      const h = Math.max(0, 14 - Math.abs(x - 32));
+      pxRect(ctx, x, 43 - h, 1, h + 4, '#241a33');
+    }
+    // Erupting volcano peak on far left with glowing lava stream
+    for (let y = 14; y <= 46; y++) {
+      const half = Math.round(3 + (y - 14) * 0.56);
+      pxRect(ctx, 11 - half, y, half * 2, 1, '#1a1326');
+      pxRect(ctx, 11 + half - 2, y, 2, 1, '#2e2240');
+    }
+    // Molten volcano crater & sparks
+    pxRect(ctx, 8, 13, 6, 2, '#f97316');
+    pxRect(ctx, 9, 13, 4, 1, '#fef08a');
+    [[9, 10, '#facc15'], [12, 9, '#f97316'], [14, 11, '#fef08a'], [7, 11, '#ef4444']].forEach(([ex, ey, col]) => {
+      pxRect(ctx, ex, ey, 1, 1, col);
+    });
+    // Lava waterfall winding down volcano slope into moat
+    for (let y = 15; y <= 46; y++) {
+      const lx = Math.round(11 + Math.sin((y - 15) * 0.25) * 2 + (y - 15) * 0.18);
+      pxRect(ctx, lx - 1, y, 3, 1, '#dc2626');
+      pxRect(ctx, lx, y, 2, 1, '#f97316');
+      if (y % 2 === 0) pxRect(ctx, lx, y, 1, 1, '#facc15');
+    }
+    // Craggy obsidian island supporting Bowser's Castle
+    pxRect(ctx, 41, 41, 55, 10, '#181424');
+    pxRect(ctx, 44, 39, 50, 4, '#251f36');
+    pxRect(ctx, 38, 44, 8, 6, '#181424');
+    for (let x = 42; x < 94; x += 6) {
+      pxRect(ctx, x, 41, 4, 2, '#342c4a');
+      pxRect(ctx, x + 2, 44, 3, 3, '#251f36');
+    }
+    // Bowser's Castle main dark stone keep (right-center)
+    pxRect(ctx, 45, 20, 44, 21, '#272338');
+    for (let y = 21; y < 40; y += 3) {
+      const off = (y % 6 === 0) ? 0 : 3;
+      for (let x = 46; x < 88; x += 6) {
+        pxRect(ctx, x + off, y, 4, 2, ((x + y) % 12 === 0) ? '#342e4a' : '#1e1b2c');
       }
     }
-    // Upper castle vault ceiling & stone corbels
-    pxRect(ctx, 0, 0, 96, 5, '#110f1a');
-    pxRect(ctx, 0, 5, 96, 2, '#332f48');
-    for (let x = 2; x < 96; x += 6) pxRect(ctx, x, 7, 3, 2, '#29253b');
-    // Fortress stone pillars
-    [0, 28, 63, 90].forEach(px => {
-      pxRect(ctx, px, 5, 6, 33, '#2d2940');
-      pxRect(ctx, px, 5, 1, 33, '#474263');
-      pxRect(ctx, px + 5, 5, 1, 33, '#12101c');
+    // Battlements along main curtain wall
+    for (let x = 46; x <= 86; x += 4) {
+      pxRect(ctx, x, 18, 2, 2, '#3d3654');
+    }
+    // Tall central citadel tower
+    pxRect(ctx, 59, 10, 16, 15, '#2b263d');
+    pxRect(ctx, 59, 10, 1, 15, '#474063');
+    pxRect(ctx, 74, 10, 1, 15, '#151221');
+    for (let y = 12; y < 24; y += 3) {
+      pxRect(ctx, 61, y, 4, 2, '#1f1b2e');
+      pxRect(ctx, 68, y, 4, 2, '#352f4d');
+    }
+    // Iconic horned crimson pagoda roof on central tower
+    pxRect(ctx, 56, 9, 22, 2, '#7f1d1d');
+    pxRect(ctx, 55, 8, 2, 2, '#991b1b'); // upturned left horn
+    pxRect(ctx, 77, 8, 2, 2, '#991b1b'); // upturned right horn
+    pxRect(ctx, 59, 7, 16, 2, '#991b1b');
+    pxRect(ctx, 62, 5, 10, 2, '#7f1d1d');
+    pxRect(ctx, 65, 3, 4, 2, '#991b1b');
+    // Golden/bone castle roof spikes & fluttering crimson flag
+    pxRect(ctx, 55, 7, 1, 1, '#fde047');
+    pxRect(ctx, 78, 7, 1, 1, '#fde047');
+    pxRect(ctx, 66, 1, 1, 3, '#cbd5e1');
+    pxRect(ctx, 67, 1, 5, 2, '#dc2626');
+    pxRect(ctx, 67, 1, 3, 1, '#f97316');
+    // Menacing glowing fiery twin windows on central tower
+    [62, 69].forEach(wx => {
+      pxRect(ctx, wx, 13, 3, 5, '#120f1c');
+      pxRect(ctx, wx + 1, 14, 1, 3, '#f97316');
+      pxRect(ctx, wx + 1, 16, 1, 1, '#fef08a');
     });
-    // 3 Fiery arched windows
-    [
-      { x: 10, y: 12, w: 14, h: 19 },
-      { x: 39, y: 10, w: 18, h: 21 },
-      { x: 72, y: 12, w: 14, h: 19 }
-    ].forEach(win => {
-      const r = Math.floor(win.w / 2);
-      const cx = win.x + r;
-      const archY = win.y + r;
-      // Outer stone arch frame
-      pxCircle(ctx, cx, archY, r + 1, '#474263');
-      pxRect(ctx, win.x - 1, archY, win.w + 2, win.h - r + 1, '#474263');
-      // Recessed dark border
-      pxCircle(ctx, cx, archY, r, '#12101c');
-      pxRect(ctx, win.x, archY, win.w, win.h - r, '#12101c');
-      // Blazing fiery gradient inside arch
-      for (let py = win.y + 1; py < win.y + win.h; py++) {
-        let col = '#991b1b';
-        const frac = (py - win.y) / win.h;
-        if (frac > 0.78) col = '#fef08a';
-        else if (frac > 0.56) col = '#facc15';
-        else if (frac > 0.34) col = '#f97316';
-        else if (frac > 0.16) col = '#dc2626';
-        for (let px = win.x + 1; px < win.x + win.w - 1; px++) {
-          if (py >= archY || ((px - cx) * (px - cx) + (py - archY) * (py - archY) <= (r - 1) * (r - 1))) {
-            pxRect(ctx, px, py, 1, 1, col);
-          }
+    // Left & Right flanking spiked fortress towers
+    [43, 83].forEach(tx => {
+      pxRect(ctx, tx, 15, 8, 26, '#2d2842');
+      pxRect(ctx, tx, 15, 1, 26, '#474063');
+      pxRect(ctx, tx + 7, 15, 1, 26, '#14111f');
+      for (let y = 17; y < 39; y += 4) {
+        pxRect(ctx, tx + 2, y, 4, 2, '#211d30');
+      }
+      // Pointed crimson turret roof with horned eaves
+      pxRect(ctx, tx - 1, 14, 10, 2, '#7f1d1d');
+      pxRect(ctx, tx - 2, 13, 2, 1, '#991b1b');
+      pxRect(ctx, tx + 8, 13, 2, 1, '#991b1b');
+      pxRect(ctx, tx + 1, 12, 6, 2, '#991b1b');
+      pxRect(ctx, tx + 2, 10, 4, 2, '#7f1d1d');
+      pxRect(ctx, tx + 3, 8, 2, 2, '#cbd5e1'); // turret spike
+      // Glowing fiery slit window
+      pxRect(ctx, tx + 3, 21, 2, 6, '#120f1c');
+      pxRect(ctx, tx + 3, 22, 2, 4, '#ea580c');
+      pxRect(ctx, tx + 3, 24, 2, 2, '#fef08a');
+    });
+    // Hanging iron chains between outer towers and central keep
+    for (let i = 0; i < 8; i++) {
+      const sag = Math.round(Math.sin((i / 7) * Math.PI) * 3);
+      pxRect(ctx, 51 + i, 16 + sag, 1, 1, (i % 2 === 0) ? '#94a3b8' : '#475569');
+      pxRect(ctx, 75 + i, 16 + sag, 1, 1, (i % 2 === 0) ? '#94a3b8' : '#475569');
+    }
+    // Grand fiery arched castle gate with iron spikes & portcullis
+    pxCircle(ctx, 67, 32, 7, '#474263');
+    pxRect(ctx, 60, 32, 15, 9, '#474263');
+    pxCircle(ctx, 67, 32, 5, '#120f1c');
+    pxRect(ctx, 62, 32, 11, 9, '#120f1c');
+    for (let gy = 28; gy <= 40; gy++) {
+      const col = gy > 37 ? '#fef08a' : (gy > 34 ? '#facc15' : (gy > 31 ? '#f97316' : '#dc2626'));
+      for (let gx = 63; gx <= 71; gx++) {
+        if (gy >= 32 || ((gx - 67) * (gx - 67) + (gy - 32) * (gy - 32) <= 16)) {
+          pxRect(ctx, gx, gy, 1, 1, col);
         }
       }
-      // Dark iron window bars
-      pxRect(ctx, cx, win.y + 1, 1, win.h - 1, '#18181b');
-      pxRect(ctx, win.x + Math.floor(win.w / 4), win.y + 3, 1, win.h - 3, '#18181b');
-      pxRect(ctx, win.x + win.w - Math.floor(win.w / 4) - 1, win.y + 3, 1, win.h - 3, '#18181b');
-      pxRect(ctx, win.x + 1, archY + 3, win.w - 2, 1, '#18181b');
-      pxRect(ctx, win.x + 1, win.y + win.h - 4, win.w - 2, 1, '#18181b');
-    });
-    // Hanging iron chains (ceiling chains + bridge chains)
-    [[8, 17], [25, 36], [36, 20], [59, 20], [70, 36], [87, 17]].forEach(([cx, len]) => {
-      for (let y = 5; y < 5 + len; y += 3) {
-        pxRect(ctx, cx, y, 2, 2, '#475569');
-        pxRect(ctx, cx, y, 1, 1, '#94a3b8');
-        pxRect(ctx, cx, y + 2, 1, 1, '#334155');
-      }
-    });
-    // Glowing wall torches on stone pillars
-    [3, 30, 65, 92].forEach(tx => {
-      pxCircle(ctx, tx, 23, 7, 'rgba(249, 115, 22, 0.18)');
-      pxCircle(ctx, tx, 23, 4, 'rgba(250, 204, 21, 0.18)');
-      pxRect(ctx, tx - 1, 27, 3, 2, '#475569');
-      pxRect(ctx, tx, 25, 1, 4, '#78350f');
-      pxRect(ctx, tx - 1, 22, 3, 3, '#dc2626');
-      pxRect(ctx, tx - 1, 23, 3, 2, '#f97316');
-      pxRect(ctx, tx, 22, 1, 2, '#fef08a');
-      pxRect(ctx, tx, 20, 1, 1, '#facc15');
-    });
-    // Stone bridge across the middle + piers over lava
-    pxRect(ctx, 0, 44, 96, 5, 'rgba(234, 88, 12, 0.24)'); // magma underglow
-    // Supporting stone piers descending into lava
-    [0, 26, 63, 89].forEach(px => {
-      pxRect(ctx, px, 41, 7, 10, '#334155');
-      pxRect(ctx, px, 41, 1, 10, '#64748b');
-      pxRect(ctx, px + 6, 41, 1, 10, '#0f172a');
-      for (let y = 43; y < 49; y += 3) pxRect(ctx, px, y, 7, 1, '#1e293b');
-    });
-    // Bridge deck stonework
-    pxRect(ctx, 0, 36, 96, 6, '#475569');
-    pxRect(ctx, 0, 36, 96, 1, '#94a3b8');
-    pxRect(ctx, 0, 41, 96, 1, '#1e293b');
-    for (let x = 0; x < 96; x += 6) {
-      pxRect(ctx, x, 37, 5, 2, (x % 12 === 0) ? '#64748b' : '#475569');
-      pxRect(ctx, x + 3, 39, 5, 2, (x % 12 === 0) ? '#475569' : '#64748b');
-      pxRect(ctx, x + 5, 37, 1, 2, '#1e293b');
-      pxRect(ctx, x + 2, 39, 1, 2, '#1e293b');
     }
-    // Small bridge parapet battlements along back rim
-    for (let x = 2; x < 94; x += 8) {
-      pxRect(ctx, x, 34, 3, 2, '#64748b');
-      pxRect(ctx, x, 34, 3, 1, '#94a3b8');
+    // Portcullis iron bars & arch spikes
+    pxRect(ctx, 65, 28, 1, 13, '#18181b');
+    pxRect(ctx, 69, 28, 1, 13, '#18181b');
+    pxRect(ctx, 63, 33, 9, 1, '#18181b');
+    pxRect(ctx, 63, 37, 9, 1, '#18181b');
+    [[61, 27], [67, 24], [73, 27]].forEach(([sx, sy]) => {
+      pxRect(ctx, sx, sy, 1, 2, '#cbd5e1');
+    });
+    // Twin flaming braziers flanking the castle gate
+    [55, 78].forEach(bx => {
+      pxCircle(ctx, bx, 34, 5, 'rgba(249, 115, 22, 0.22)');
+      pxRect(ctx, bx - 1, 36, 3, 5, '#334155');
+      pxRect(ctx, bx - 1, 35, 3, 1, '#64748b');
+      pxRect(ctx, bx - 1, 33, 3, 2, '#f97316');
+      pxRect(ctx, bx, 32, 1, 2, '#fef08a');
+    });
+    // Arched stone drawbridge spanning across the lava from left to the castle island
+    [2, 20, 36].forEach(px => {
+      pxRect(ctx, px, 47, 5, 6, '#334155');
+      pxRect(ctx, px, 47, 1, 6, '#64748b');
+      pxRect(ctx, px + 4, 47, 1, 6, '#0f172a');
+    });
+    pxRect(ctx, 0, 44, 56, 4, '#475569');
+    pxRect(ctx, 0, 44, 56, 1, '#94a3b8');
+    pxRect(ctx, 0, 47, 56, 1, '#1e293b');
+    for (let x = 0; x < 54; x += 6) {
+      pxRect(ctx, x, 45, 5, 2, (x % 12 === 0) ? '#64748b' : '#475569');
+      pxRect(ctx, x + 5, 45, 1, 2, '#1e293b');
     }
-    // Bubbling lava moat along the bottom
-    pxRect(ctx, 0, 49, 96, 11, '#dc2626');
+    // Bridge stone posts with glowing flame braziers
+    [7, 29].forEach(bx => {
+      pxCircle(ctx, bx + 1, 41, 4, 'rgba(250, 204, 21, 0.20)');
+      pxRect(ctx, bx, 42, 3, 2, '#64748b');
+      pxRect(ctx, bx, 40, 3, 2, '#f97316');
+      pxRect(ctx, bx + 1, 39, 1, 2, '#fef08a');
+    });
+    // Bubbling molten lava moat along the bottom
+    pxRect(ctx, 0, 50, 96, 10, '#dc2626');
     for (let x = 0; x < 96; x++) {
-      const wave = Math.round(Math.sin(x * 0.22) * 1);
-      pxRect(ctx, x, 48 + wave, 1, 2, '#f97316');
-      pxRect(ctx, x, 48 + wave, 1, 1, (x % 3 === 0) ? '#fef08a' : '#facc15');
+      const wave = Math.round(Math.sin(x * 0.24) * 1);
+      pxRect(ctx, x, 49 + wave, 1, 2, '#f97316');
+      pxRect(ctx, x, 49 + wave, 1, 1, (x % 3 === 0) ? '#fef08a' : '#facc15');
     }
-    // Swirling magma veins in moat
-    [[6, 53, 14], [28, 56, 16], [50, 52, 18], [74, 55, 15], [16, 58, 12], [62, 58, 14]].forEach(([lx, ly, lw]) => {
+    // Swirling molten magma ribbons
+    [[5, 54, 15], [27, 56, 17], [51, 53, 18], [75, 56, 16], [14, 58, 13], [60, 58, 15]].forEach(([lx, ly, lw]) => {
       pxRect(ctx, lx, ly, lw, 2, '#f97316');
       pxRect(ctx, lx + 2, ly, Math.max(2, lw - 5), 1, '#facc15');
     });
-    // Bubbling lava bubbles & rising sparks
-    [[14, 48], [39, 47], [54, 48], [80, 47]].forEach(([bx, by]) => {
+    // Bubbling lava domes & floating embers
+    [[13, 49], [33, 50], [58, 49], [82, 49]].forEach(([bx, by]) => {
       pxCircle(ctx, bx, by, 2, '#f97316');
       pxRect(ctx, bx - 1, by - 1, 2, 1, '#fef08a');
       pxRect(ctx, bx + 1, by - 4, 1, 1, '#facc15');
+    });
+    [[24, 22], [35, 17], [50, 11], [82, 22], [92, 16]].forEach(([ex, ey]) => {
+      pxRect(ctx, ex, ey, 1, 1, '#facc15');
     });
   } else {
     // Minecraft Woodland Mansion (Interior)
