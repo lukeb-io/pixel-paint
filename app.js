@@ -53,7 +53,7 @@ function loadSavedLibrary() {
         } else if (typeof item.gridEnc === 'string' && !isSample) {
           gridArr = Array.from(decodeGridBase36(item.gridEnc, total));
         }
-        migrated[item.id] = {
+        const migratedEntry = {
           id: item.id,
           name: item.name || item.title || 'My Picture',
           isPhoto: item.isPhoto !== undefined ? !!item.isPhoto : !isSample,
@@ -66,6 +66,11 @@ function loadSavedLibrary() {
           totalCount: total,
           updatedAt: item.updatedAt || Date.now()
         };
+        if (item.templateId) migratedEntry.templateId = item.templateId;
+        if (item.customColors && typeof item.customColors === 'object') {
+          migratedEntry.customColors = item.customColors;
+        }
+        migrated[item.id] = migratedEntry;
       });
       return migrated;
     }
@@ -89,7 +94,7 @@ function saveSessionProgress(session) {
   for (let i = 0; i < session.painted.length; i++) {
     if (session.painted[i]) doneCount++;
   }
-  lib[session.id] = {
+  const entry = {
     id: session.id,
     name: session.name,
     isPhoto: !!session.isPhoto,
@@ -102,6 +107,23 @@ function saveSessionProgress(session) {
     totalCount: session.width * session.height,
     updatedAt: Date.now()
   };
+  if (session.templateId && session.templateId !== session.id) {
+    entry.templateId = session.templateId;
+  }
+  if (session.customColors && typeof session.customColors === 'object') {
+    const cleanCustom = {};
+    let hasCustom = false;
+    Object.keys(session.customColors).forEach(k => {
+      const idx = parseInt(k, 10);
+      const val = session.customColors[k];
+      if (Number.isFinite(idx) && session.painted[idx] && typeof val === 'string' && val) {
+        cleanCustom[idx] = val;
+        hasCustom = true;
+      }
+    });
+    if (hasCustom) entry.customColors = cleanCustom;
+  }
+  lib[session.id] = entry;
   saveLibraryToDisk(lib);
 }
 
@@ -109,6 +131,75 @@ function deleteSavedPicture(id) {
   const lib = loadSavedLibrary();
   delete lib[id];
   saveLibraryToDisk(lib);
+}
+
+function resolveSavedItem(entry) {
+  if (!entry) return null;
+  const customColors = (entry.customColors && typeof entry.customColors === 'object')
+    ? entry.customColors
+    : null;
+
+  if (entry.isPhoto && Array.isArray(entry.grid)) {
+    return {
+      id: entry.id,
+      templateId: null,
+      name: entry.name || 'My Photo',
+      isPhoto: true,
+      width: entry.width,
+      height: entry.height,
+      palette: entry.palette,
+      grid: entry.grid,
+      customColors
+    };
+  }
+
+  const tplId = entry.templateId || entry.id;
+  const tpl = SAMPLE_LIBRARY.find(t => t.id === tplId);
+  if (tpl) {
+    return {
+      id: entry.id,
+      templateId: tpl.id,
+      name: entry.name || tpl.name,
+      isPhoto: false,
+      width: tpl.width,
+      height: tpl.height,
+      palette: tpl.palette,
+      grid: tpl.grid,
+      customColors
+    };
+  }
+
+  if (Array.isArray(entry.grid) && Array.isArray(entry.palette)) {
+    return {
+      id: entry.id,
+      templateId: entry.templateId || null,
+      name: entry.name || 'My Picture',
+      isPhoto: !!entry.isPhoto,
+      width: entry.width,
+      height: entry.height,
+      palette: entry.palette,
+      grid: entry.grid,
+      customColors
+    };
+  }
+  return null;
+}
+
+function getNextRepaintTitle(sourceName, savedLib) {
+  const baseName = String(sourceName || 'My Picture').replace(/\s+#\d+$/, '').trim() || 'My Picture';
+  let maxNum = 1;
+  Object.values(savedLib || {}).forEach(entry => {
+    if (!entry || !entry.name) return;
+    if (entry.name === baseName) {
+      maxNum = Math.max(maxNum, 1);
+    } else if (entry.name.startsWith(baseName + ' #')) {
+      const suffix = entry.name.slice(baseName.length + 2);
+      if (/^\d+$/.test(suffix)) {
+        maxNum = Math.max(maxNum, parseInt(suffix, 10));
+      }
+    }
+  });
+  return `${baseName} #${maxNum + 1}`;
 }
 
 /* =========================================================================
@@ -202,11 +293,20 @@ function getContrastColor(hex) {
   return yiq >= 145 ? '#0f172a' : '#ffffff';
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 // Cache static template thumbnails so switching categories/views is instant
 const templateThumbCache = new Map();
 
-function renderThumbDataUrl(width, height, palette, grid, painted, cacheKey) {
-  if (cacheKey && !painted && templateThumbCache.has(cacheKey)) {
+function renderThumbDataUrl(width, height, palette, grid, painted, cacheKey, customColors) {
+  const hasCustom = !!(customColors && Object.keys(customColors).length > 0);
+  if (cacheKey && !painted && !hasCustom && templateThumbCache.has(cacheKey)) {
     return templateThumbCache.get(cacheKey);
   }
   const scale = Math.max(1, Math.floor(160 / Math.max(width, height)));
@@ -218,7 +318,7 @@ function renderThumbDataUrl(width, height, palette, grid, painted, cacheKey) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       if (!painted || painted[i]) {
-        ctx.fillStyle = palette[grid[i]] || '#cccccc';
+        ctx.fillStyle = (hasCustom && customColors[i]) || palette[grid[i]] || '#cccccc';
       } else {
         ctx.fillStyle = ((x + y) & 1) ? '#e2e8f0' : '#f1f5f9';
       }
@@ -226,7 +326,7 @@ function renderThumbDataUrl(width, height, palette, grid, painted, cacheKey) {
     }
   }
   const url = c.toDataURL();
-  if (cacheKey && !painted) templateThumbCache.set(cacheKey, url);
+  if (cacheKey && !painted && !hasCustom) templateThumbCache.set(cacheKey, url);
   return url;
 }
 
@@ -237,18 +337,23 @@ function buildCardElement(item, savedEntry, isSavedSection) {
   const paintedArr = (savedEntry && savedEntry.paintedB64)
     ? decodeBitset(savedEntry.paintedB64, item.width * item.height)
     : null;
+  const customColors = (isSavedSection && savedEntry && savedEntry.customColors)
+    ? savedEntry.customColors
+    : null;
   const thumbUrl = renderThumbDataUrl(
     item.width,
     item.height,
     item.palette,
     item.grid,
     isSavedSection ? paintedArr : null,
-    (!isSavedSection && !item.isPhoto) ? item.id : null
+    (!isSavedSection && !item.isPhoto) ? item.id : null,
+    customColors
   );
 
   const total = item.width * item.height;
   const done = savedEntry ? (savedEntry.doneCount || 0) : 0;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const canRepaint = !!(savedEntry && done > 0);
 
   let statusHtml = `<span class="pill-tag">${item.width}×${item.height}</span>`;
   if (savedEntry && pct >= 100) {
@@ -257,17 +362,35 @@ function buildCardElement(item, savedEntry, isSavedSection) {
     statusHtml = `<span class="pill-tag progress">${pct}%</span>`;
   }
 
+  const safeName = escapeHtml(item.name);
+  const actionsHtml = canRepaint
+    ? `<div class="card-actions">
+         <button class="card-paint-btn" type="button">${pct >= 100 ? 'Open 🎨' : 'Resume 🎨'}</button>
+         <button class="card-repaint-btn" type="button" title="Start a fresh blank copy">🔄 New</button>
+       </div>`
+    : `<button class="card-paint-btn" type="button">Paint 🎨</button>`;
+
   card.innerHTML = `
     <div class="art-thumb-wrap">
-      <img class="art-thumb" src="${thumbUrl}" alt="${item.name}">
+      <img class="art-thumb" src="${thumbUrl}" alt="${safeName}">
     </div>
-    <div class="art-card-title" title="${item.name}">${item.name}</div>
+    <div class="art-card-title" title="${safeName}">${safeName}</div>
     <div class="art-card-meta">
       <span>${item.palette.length} colours</span>
       ${statusHtml}
     </div>
-    <button class="card-paint-btn" type="button">${savedEntry && done > 0 && pct < 100 ? 'Resume 🎨' : 'Paint 🎨'}</button>
+    ${actionsHtml}
   `;
+
+  if (canRepaint) {
+    const repaintBtn = card.querySelector('.card-repaint-btn');
+    if (repaintBtn) {
+      repaintBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startRepaintCopy(item);
+      });
+    }
+  }
 
   if (isSavedSection) {
     const delBtn = document.createElement('button');
@@ -308,20 +431,7 @@ function renderHomeView() {
   if (savedEntries.length > 0) {
     savedSection.classList.remove('hidden');
     savedEntries.forEach(entry => {
-      let item = null;
-      if (entry.isPhoto && Array.isArray(entry.grid)) {
-        item = {
-          id: entry.id,
-          name: entry.name || 'My Photo',
-          isPhoto: true,
-          width: entry.width,
-          height: entry.height,
-          palette: entry.palette,
-          grid: entry.grid
-        };
-      } else {
-        item = SAMPLE_LIBRARY.find(t => t.id === entry.id);
-      }
+      const item = resolveSavedItem(entry);
       if (item) {
         savedGrid.appendChild(buildCardElement(item, entry, true));
       }
@@ -364,6 +474,7 @@ function showHomeView() {
   $('scenePickerView').classList.add('hidden');
   $('sceneStudioView').classList.add('hidden');
   $('completeModal').classList.add('hidden');
+  $('repaintModal').classList.add('hidden');
   renderHomeView();
 }
 
@@ -376,6 +487,7 @@ function showLibraryView() {
   $('scenePickerView').classList.add('hidden');
   $('sceneStudioView').classList.add('hidden');
   $('completeModal').classList.add('hidden');
+  $('repaintModal').classList.add('hidden');
   renderLibraryView();
 }
 
@@ -422,21 +534,48 @@ function openDeleteModal(id, name, type = 'picture') {
 }
 
 /* =========================================================================
-   6. PAINTING ENGINE, ZOOM/PAN & AUTO-ADVANCE PALETTE
+   6. PAINTING ENGINE, FREESTYLE MODE, ZOOM/PAN & AUTO-ADVANCE PALETTE
 ========================================================================= */
+const FREESTYLE_PRESETS = [
+  '#ef4444', '#f97316', '#f59e0b', '#facc15', '#a3e635',
+  '#22c55e', '#10b981', '#14b8a6', '#06b6d4', '#38bdf8',
+  '#2563eb', '#4f46e5', '#8b5cf6', '#d946ef', '#ec4899',
+  '#fda4af', '#fdba74', '#92400e', '#ffffff', '#0f172a'
+];
+
 let currentSession = null;
 const viewState = { scale: 20, offsetX: 0, offsetY: 0, minScale: 6, maxScale: 96 };
 let hintCell = null;
 let hintTimer = null;
 let saveDebounceTimer = null;
 
-function startPaintingSession(item, savedEntry) {
-  returnView = $('libraryView').classList.contains('hidden') ? 'home' : 'library';
+function getCellDisplayColor(session, idx) {
+  if (session.customColors && session.customColors[idx]) {
+    return session.customColors[idx];
+  }
+  return session.palette[session.grid[idx]] || '#cccccc';
+}
+
+function startPaintingSession(item, savedEntry, preserveReturnView = false) {
+  if (!preserveReturnView) {
+    returnView = $('libraryView').classList.contains('hidden') ? 'home' : 'library';
+  }
   const totalCells = item.width * item.height;
   const gridArr = item.grid instanceof Uint16Array ? item.grid : Uint16Array.from(item.grid);
   const painted = (savedEntry && savedEntry.paintedB64)
     ? decodeBitset(savedEntry.paintedB64, totalCells)
     : new Uint8Array(totalCells);
+
+  const customColors = {};
+  if (savedEntry && savedEntry.customColors && typeof savedEntry.customColors === 'object') {
+    Object.keys(savedEntry.customColors).forEach(k => {
+      const idx = parseInt(k, 10);
+      const hex = savedEntry.customColors[k];
+      if (Number.isFinite(idx) && idx >= 0 && idx < totalCells && painted[idx] && typeof hex === 'string' && hex) {
+        customColors[idx] = hex;
+      }
+    });
+  }
 
   const colorTotals = new Array(item.palette.length).fill(0);
   const colorDone = new Array(item.palette.length).fill(0);
@@ -461,8 +600,11 @@ function startPaintingSession(item, savedEntry) {
     }
   }
 
+  const templateId = item.templateId || (!item.isPhoto ? item.id : null);
+
   currentSession = {
     id: item.id,
+    templateId,
     name: item.name,
     isPhoto: !!item.isPhoto,
     width: item.width,
@@ -470,23 +612,90 @@ function startPaintingSession(item, savedEntry) {
     palette: item.palette.slice(),
     grid: gridArr,
     painted,
+    customColors,
     totalCells,
     doneCells,
     colorTotals,
     colorDone,
     selectedColor: firstColor,
     peekMode: false,
+    freestyleMode: false,
+    freestyleTool: 'color',
+    freestyleColor: FREESTYLE_PRESETS[0],
+    freestyleUsingCustomPicker: false,
     completedModalShown: doneCells >= totalCells
   };
 
   hintCell = null;
   $('paintTitle').textContent = currentSession.name;
   $('peekBtn').classList.remove('active');
+  $('freestyleBtn').classList.remove('active');
+  $('completeModal').classList.add('hidden');
+  $('repaintModal').classList.add('hidden');
   showPaintView();
   resizePaintCanvas();
   fitCanvasToScreen();
   renderPalette();
   updateProgressUI();
+  renderPaintCanvas();
+}
+
+function startRepaintCopy(sourceItem, fromPaintView = false) {
+  if (!sourceItem) return;
+  if (currentSession) {
+    clearTimeout(saveDebounceTimer);
+    saveSessionProgress(currentSession);
+  }
+  stopConfetti();
+  $('completeModal').classList.add('hidden');
+  $('repaintModal').classList.add('hidden');
+
+  const savedLib = loadSavedLibrary();
+  const nextName = getNextRepaintTitle(sourceItem.name, savedLib);
+  const templateId = sourceItem.templateId || (!sourceItem.isPhoto ? sourceItem.id : null);
+  const newItem = {
+    id: 'repaint-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+    templateId,
+    name: nextName,
+    isPhoto: !!sourceItem.isPhoto,
+    width: sourceItem.width,
+    height: sourceItem.height,
+    palette: sourceItem.palette.slice(),
+    grid: Uint16Array.from(sourceItem.grid)
+  };
+
+  startPaintingSession(newItem, null, fromPaintView);
+  saveSessionProgress(currentSession);
+  showToast(`Started fresh copy: ${nextName} 🎨`);
+}
+
+function openRepaintConfirmModal() {
+  if (!currentSession) return;
+  const nextName = getNextRepaintTitle(currentSession.name, loadSavedLibrary());
+  $('repaintMsg').textContent = `Start a fresh blank "${nextName}"? Your current "${currentSession.name}" stays safely saved in My Pictures.`;
+  $('repaintModal').classList.remove('hidden');
+}
+
+function toggleFreestyleMode(forceState) {
+  if (!currentSession) return;
+  const next = typeof forceState === 'boolean' ? forceState : !currentSession.freestyleMode;
+  currentSession.freestyleMode = next;
+  $('freestyleBtn').classList.toggle('active', next);
+  hintCell = null;
+
+  if (!next) {
+    // Ensure Numbers mode points to an incomplete colour if the previous one was completed in Freestyle
+    if ((currentSession.colorTotals[currentSession.selectedColor] || 0) <= (currentSession.colorDone[currentSession.selectedColor] || 0)) {
+      for (let c = 0; c < currentSession.palette.length; c++) {
+        if ((currentSession.colorTotals[c] || 0) > (currentSession.colorDone[c] || 0)) {
+          currentSession.selectedColor = c;
+          break;
+        }
+      }
+    }
+  }
+
+  renderPalette();
   renderPaintCanvas();
 }
 
@@ -536,7 +745,7 @@ function renderPaintCanvas() {
   ctx.fillStyle = '#cbd5e1';
   ctx.fillRect(0, 0, rect.width, rect.height);
 
-  const { width, height, palette, grid, painted, selectedColor, peekMode } = currentSession;
+  const { width, height, palette, grid, painted, selectedColor, peekMode, freestyleMode } = currentSession;
   const s = viewState.scale;
   const ox = viewState.offsetX;
   const oy = viewState.offsetY;
@@ -567,16 +776,19 @@ function renderPaintCanvas() {
       const idx = y * width + x;
       const colorIdx = grid[idx];
 
-      if (peekMode || painted[idx]) {
+      if (painted[idx]) {
+        ctx.fillStyle = getCellDisplayColor(currentSession, idx);
+        ctx.fillRect(px, py, s + 0.5, s + 0.5);
+      } else if (peekMode) {
         ctx.fillStyle = palette[colorIdx] || '#cccccc';
         ctx.fillRect(px, py, s + 0.5, s + 0.5);
       } else {
-        const isSelected = colorIdx === selectedColor;
+        const isSelected = !freestyleMode && colorIdx === selectedColor;
         ctx.fillStyle = isSelected ? '#dbeafe' : (((x + y) & 1) ? '#f8fafc' : '#f1f5f9');
         ctx.fillRect(px, py, s + 0.5, s + 0.5);
 
         if (showNumbers) {
-          ctx.fillStyle = isSelected ? '#1d4ed8' : '#64748b';
+          ctx.fillStyle = isSelected ? '#1d4ed8' : (freestyleMode ? '#94a3b8' : '#64748b');
           ctx.fillText(String(colorIdx + 1), px + s * 0.5, py + s * 0.52);
         }
       }
@@ -621,10 +833,117 @@ function updateProgressUI() {
   $('paintProgressText').textContent = `${pct}%`;
 }
 
+function updateFreestyleSelectionUI() {
+  if (!currentSession || !currentSession.freestyleMode) return;
+  const bar = $('paletteBar');
+  const isErase = currentSession.freestyleTool === 'erase';
+  const isCustom = !isErase && currentSession.freestyleUsingCustomPicker;
+  const activeHex = (currentSession.freestyleColor || '').toLowerCase();
+
+  const eraserBtn = bar.querySelector('.eraser-btn');
+  if (eraserBtn) eraserBtn.classList.toggle('selected', isErase);
+
+  const pickerLabel = bar.querySelector('.freestyle-picker-btn');
+  if (pickerLabel) {
+    pickerLabel.classList.toggle('selected', isCustom);
+    const dot = pickerLabel.querySelector('.freestyle-picker-dot');
+    if (dot) dot.style.background = currentSession.freestyleColor;
+  }
+
+  bar.querySelectorAll('.freestyle-swatch-btn').forEach(btn => {
+    const match = !isErase && !isCustom && (btn.dataset.hex || '').toLowerCase() === activeHex;
+    btn.classList.toggle('selected', match);
+  });
+}
+
+function renderFreestylePalette(bar) {
+  // 1. Quick button to return to Numbers mode
+  const numbersBtn = document.createElement('button');
+  numbersBtn.type = 'button';
+  numbersBtn.className = 'freestyle-action-btn numbers-btn';
+  numbersBtn.title = 'Back to Paint by Numbers';
+  numbersBtn.textContent = '#️⃣ Numbers';
+  numbersBtn.addEventListener('click', () => toggleFreestyleMode(false));
+  bar.appendChild(numbersBtn);
+
+  // 2. Clear / Eraser button
+  const eraserBtn = document.createElement('button');
+  eraserBtn.type = 'button';
+  eraserBtn.className = 'freestyle-action-btn eraser-btn' + (currentSession.freestyleTool === 'erase' ? ' selected' : '');
+  eraserBtn.title = 'Erase painted squares';
+  eraserBtn.textContent = '🧽 Clear';
+  eraserBtn.addEventListener('click', () => {
+    currentSession.freestyleTool = 'erase';
+    updateFreestyleSelectionUI();
+  });
+  bar.appendChild(eraserBtn);
+
+  // 3. Rainbow custom <input type="color"> picker
+  const pickerLabel = document.createElement('label');
+  pickerLabel.className = 'freestyle-picker-btn' + (currentSession.freestyleTool === 'color' && currentSession.freestyleUsingCustomPicker ? ' selected' : '');
+  pickerLabel.title = 'Pick any custom colour';
+  const pickerDot = document.createElement('span');
+  pickerDot.className = 'freestyle-picker-dot';
+  pickerDot.style.background = currentSession.freestyleColor;
+  const colorInput = document.createElement('input');
+  colorInput.type = 'color';
+  colorInput.id = 'freestyleColorInput';
+  colorInput.className = 'freestyle-color-input';
+  colorInput.setAttribute('aria-label', 'Pick custom colour');
+  colorInput.value = currentSession.freestyleColor;
+
+  const onPickCustom = (e) => {
+    currentSession.freestyleColor = e.target.value.toLowerCase();
+    currentSession.freestyleTool = 'color';
+    currentSession.freestyleUsingCustomPicker = true;
+    updateFreestyleSelectionUI();
+  };
+  colorInput.addEventListener('input', onPickCustom);
+  colorInput.addEventListener('change', onPickCustom);
+
+  pickerLabel.appendChild(pickerDot);
+  pickerLabel.appendChild(colorInput);
+  bar.appendChild(pickerLabel);
+
+  // Subtle visual divider
+  const divider = document.createElement('div');
+  divider.className = 'freestyle-divider';
+  bar.appendChild(divider);
+
+  // 4. ~20 vibrant kid-friendly preset swatches
+  FREESTYLE_PRESETS.forEach(hex => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isSel = currentSession.freestyleTool === 'color'
+      && !currentSession.freestyleUsingCustomPicker
+      && currentSession.freestyleColor.toLowerCase() === hex.toLowerCase();
+    btn.className = 'freestyle-swatch-btn' + (isSel ? ' selected' : '');
+    btn.dataset.hex = hex;
+    btn.style.background = hex;
+    btn.title = hex;
+    btn.setAttribute('aria-label', `Freestyle colour ${hex}`);
+    btn.addEventListener('click', () => {
+      currentSession.freestyleColor = hex;
+      currentSession.freestyleTool = 'color';
+      currentSession.freestyleUsingCustomPicker = false;
+      colorInput.value = hex;
+      updateFreestyleSelectionUI();
+    });
+    bar.appendChild(btn);
+  });
+}
+
 function renderPalette() {
   if (!currentSession) return;
   const bar = $('paletteBar');
+  const dock = bar.parentElement;
+  if (dock) dock.classList.toggle('freestyle-active', !!currentSession.freestyleMode);
   bar.innerHTML = '';
+
+  if (currentSession.freestyleMode) {
+    renderFreestylePalette(bar);
+    return;
+  }
 
   currentSession.palette.forEach((hex, idx) => {
     const total = currentSession.colorTotals[idx] || 0;
@@ -669,6 +988,17 @@ function scheduleSaveProgress() {
   }, 250);
 }
 
+function checkFullCompletion() {
+  if (currentSession.doneCells >= currentSession.totalCells && !currentSession.completedModalShown) {
+    currentSession.completedModalShown = true;
+    saveSessionProgress(currentSession);
+    playChimeSound();
+    launchConfetti();
+    $('completeMsg').textContent = `Awesome job! You finished "${currentSession.name}"!`;
+    setTimeout(() => $('completeModal').classList.remove('hidden'), 450);
+  }
+}
+
 function paintAtClientPos(clientX, clientY) {
   if (!currentSession || currentSession.peekMode) return false;
   const rect = $('canvasStage').getBoundingClientRect();
@@ -680,12 +1010,65 @@ function paintAtClientPos(clientX, clientY) {
   if (gx < 0 || gy < 0 || gx >= currentSession.width || gy >= currentSession.height) return false;
 
   const idx = gy * currentSession.width + gx;
-  if (currentSession.painted[idx]) return false;
-
   const c = currentSession.grid[idx];
+
+  // Freestyle mode: paint any square with chosen colour, or erase back to unpainted
+  if (currentSession.freestyleMode) {
+    if (currentSession.freestyleTool === 'erase') {
+      if (!currentSession.painted[idx]) return false;
+      currentSession.painted[idx] = 0;
+      if (currentSession.customColors) delete currentSession.customColors[idx];
+      currentSession.doneCells = Math.max(0, currentSession.doneCells - 1);
+      if (c < currentSession.colorDone.length) {
+        currentSession.colorDone[c] = Math.max(0, currentSession.colorDone[c] - 1);
+      }
+      if (currentSession.doneCells < currentSession.totalCells) {
+        currentSession.completedModalShown = false;
+      }
+      playPopSound();
+      updateProgressUI();
+      renderPaintCanvas();
+      scheduleSaveProgress();
+      return true;
+    }
+
+    const chosenHex = (currentSession.freestyleColor || FREESTYLE_PRESETS[0]).toLowerCase();
+    const templateHex = (currentSession.palette[c] || '').toLowerCase();
+    const wasPainted = !!currentSession.painted[idx];
+    const currentHex = wasPainted ? getCellDisplayColor(currentSession, idx).toLowerCase() : null;
+
+    if (wasPainted && currentHex === chosenHex) return false;
+
+    if (!wasPainted) {
+      currentSession.painted[idx] = 1;
+      currentSession.doneCells++;
+      if (c < currentSession.colorDone.length) {
+        currentSession.colorDone[c]++;
+      }
+    }
+
+    if (chosenHex === templateHex) {
+      delete currentSession.customColors[idx];
+    } else {
+      currentSession.customColors[idx] = chosenHex;
+    }
+
+    if (hintCell === idx) hintCell = null;
+
+    playPopSound();
+    updateProgressUI();
+    renderPaintCanvas();
+    scheduleSaveProgress();
+    checkFullCompletion();
+    return true;
+  }
+
+  // Standard Paint by Numbers mode
+  if (currentSession.painted[idx]) return false;
   if (c !== currentSession.selectedColor) return false;
 
   currentSession.painted[idx] = 1;
+  delete currentSession.customColors[idx];
   currentSession.doneCells++;
   currentSession.colorDone[c]++;
   if (hintCell === idx) hintCell = null;
@@ -721,17 +1104,7 @@ function paintAtClientPos(clientX, clientY) {
 
   renderPaintCanvas();
   scheduleSaveProgress();
-
-  // Check full picture completion
-  if (currentSession.doneCells >= currentSession.totalCells && !currentSession.completedModalShown) {
-    currentSession.completedModalShown = true;
-    saveSessionProgress(currentSession);
-    playChimeSound();
-    launchConfetti();
-    $('completeMsg').textContent = `Awesome job! You finished "${currentSession.name}"!`;
-    setTimeout(() => $('completeModal').classList.remove('hidden'), 450);
-  }
-
+  checkFullCompletion();
   return true;
 }
 
@@ -846,16 +1219,16 @@ function setupPaintCanvasEvents() {
 
 function findNextHintCell() {
   if (!currentSession) return;
-  const { grid, painted, selectedColor, width } = currentSession;
+  const { grid, painted, selectedColor, width, freestyleMode } = currentSession;
   let target = -1;
   for (let i = 0; i < grid.length; i++) {
-    if (!painted[i] && grid[i] === selectedColor) {
+    if (!painted[i] && (freestyleMode || grid[i] === selectedColor)) {
       target = i;
       break;
     }
   }
   if (target === -1) {
-    showToast('All squares of this colour are done!');
+    showToast(freestyleMode ? 'All squares are painted!' : 'All squares of this colour are done!');
     return;
   }
 
@@ -941,7 +1314,7 @@ function downloadFinishedPng() {
   for (let y = 0; y < currentSession.height; y++) {
     for (let x = 0; x < currentSession.width; x++) {
       const idx = y * currentSession.width + x;
-      ctx.fillStyle = currentSession.palette[currentSession.grid[idx]] || '#ffffff';
+      ctx.fillStyle = getCellDisplayColor(currentSession, idx) || '#ffffff';
       ctx.fillRect(x * scale, y * scale, scale, scale);
     }
   }
@@ -1678,6 +2051,8 @@ function initApp() {
     if (returnView === 'library') showLibraryView();
     else showHomeView();
   });
+  $('freestyleBtn').addEventListener('click', () => toggleFreestyleMode());
+  $('repaintTopBtn').addEventListener('click', openRepaintConfirmModal);
   $('findHintBtn').addEventListener('click', findNextHintCell);
   $('peekBtn').addEventListener('click', () => {
     if (!currentSession) return;
@@ -1693,9 +2068,18 @@ function initApp() {
   });
   $('resetZoomBtn').addEventListener('click', fitCanvasToScreen);
 
-  // Completion & Delete modals
+  // Completion, Repaint & Delete modals
   $('downloadPngBtn').addEventListener('click', downloadFinishedPng);
+  $('completeRepaintBtn').addEventListener('click', () => {
+    if (currentSession) startRepaintCopy(currentSession, true);
+  });
   $('completeHomeBtn').addEventListener('click', showHomeView);
+  $('repaintCancelBtn').addEventListener('click', () => {
+    $('repaintModal').classList.add('hidden');
+  });
+  $('repaintConfirmBtn').addEventListener('click', () => {
+    if (currentSession) startRepaintCopy(currentSession, true);
+  });
   $('deleteCancelBtn').addEventListener('click', () => {
     pendingDeleteId = null;
     $('deleteModal').classList.add('hidden');

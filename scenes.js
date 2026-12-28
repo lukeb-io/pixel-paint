@@ -395,6 +395,13 @@ let sceneSaveTimer = null;
 const sceneMetrics = { scale: 6, canvasW: 576, canvasH: 360 };
 let sceneDrag = null;
 
+function getStickerPixelColor(obj, idx) {
+  if (obj && obj.customColors && obj.customColors[idx]) {
+    return obj.customColors[idx];
+  }
+  return (obj && obj.palette && obj.palette[obj.grid[idx]]) || '#cccccc';
+}
+
 function buildStickerCanvas(sticker) {
   const c = document.createElement('canvas');
   c.width = sticker.width;
@@ -405,7 +412,7 @@ function buildStickerCanvas(sticker) {
     for (let x = 0; x < sticker.width; x++) {
       const i = y * sticker.width + x;
       if (mask && mask[i]) continue; // transparent pixel
-      ctx.fillStyle = sticker.palette[sticker.grid[i]] || '#cccccc';
+      ctx.fillStyle = getStickerPixelColor(sticker, i);
       ctx.fillRect(x, y, 1, 1);
     }
   }
@@ -421,20 +428,26 @@ function saveActiveSceneNow() {
     sceneId: activeScene.sceneId,
     name: activeScene.name,
     updatedAt: Date.now(),
-    stickers: activeScene.stickers.map(st => ({
-      uid: st.uid,
-      sourceId: st.sourceId,
-      name: st.name,
-      width: st.width,
-      height: st.height,
-      palette: st.palette,
-      grid36: encodeGridBase36(st.grid),
-      maskB64: encodeBitset(st.mask),
-      x: st.x,
-      y: st.y,
-      scale: st.scale,
-      flipX: !!st.flipX
-    }))
+    stickers: activeScene.stickers.map(st => {
+      const out = {
+        uid: st.uid,
+        sourceId: st.sourceId,
+        name: st.name,
+        width: st.width,
+        height: st.height,
+        palette: st.palette,
+        grid36: encodeGridBase36(st.grid),
+        maskB64: encodeBitset(st.mask),
+        x: st.x,
+        y: st.y,
+        scale: st.scale,
+        flipX: !!st.flipX
+      };
+      if (st.customColors && typeof st.customColors === 'object' && Object.keys(st.customColors).length > 0) {
+        out.customColors = { ...st.customColors };
+      }
+      return out;
+    })
   };
   writeSavedScenes(map);
 }
@@ -461,7 +474,8 @@ function renderSceneThumbUrl(sceneId, stickers) {
         height: raw.height,
         palette: raw.palette,
         grid: raw.grid || decodeGridBase36(raw.grid36 || '', total),
-        mask: raw.mask || decodeBitset(raw.maskB64 || '', total)
+        mask: raw.mask || decodeBitset(raw.maskB64 || '', total),
+        customColors: (raw.customColors && typeof raw.customColors === 'object') ? raw.customColors : null
       };
       const sc = buildStickerCanvas(st);
       const drawW = st.width * raw.scale * scale;
@@ -570,6 +584,7 @@ function openSavedScene(entry) {
         palette: raw.palette || ['#cccccc'],
         grid: decodeGridBase36(raw.grid36 || '', total),
         mask: decodeBitset(raw.maskB64 || '', total),
+        customColors: (raw.customColors && typeof raw.customColors === 'object') ? { ...raw.customColors } : null,
         x: Number.isFinite(raw.x) ? raw.x : 10,
         y: Number.isFinite(raw.y) ? raw.y : 10,
         scale: Number.isFinite(raw.scale) ? raw.scale : 1,
@@ -871,30 +886,23 @@ function renderCreationPickerGrid() {
       return;
     }
     entries.forEach(entry => {
-      let item = null;
-      if (entry.isPhoto && Array.isArray(entry.grid)) {
-        item = {
-          id: entry.id,
-          name: entry.name || 'My Photo',
-          width: entry.width,
-          height: entry.height,
-          palette: entry.palette,
-          grid: Uint16Array.from(entry.grid)
-        };
-      } else {
-        const tpl = SAMPLE_LIBRARY.find(t => t.id === entry.id);
-        if (tpl) item = { ...tpl, grid: Uint16Array.from(tpl.grid) };
-      }
-      if (!item) return;
+      const resolved = resolveSavedItem(entry);
+      if (!resolved) return;
+      const item = {
+        ...resolved,
+        grid: Uint16Array.from(resolved.grid),
+        customColors: resolved.customColors ? { ...resolved.customColors } : null
+      };
 
       const total = item.width * item.height;
       const pct = total > 0 ? Math.round(((entry.doneCount || 0) / total) * 100) : 0;
       const card = document.createElement('div');
       card.className = 'art-card';
-      const thumbUrl = renderThumbDataUrl(item.width, item.height, item.palette, item.grid, null);
+      const thumbUrl = renderThumbDataUrl(item.width, item.height, item.palette, item.grid, null, null, item.customColors);
+      const safeName = escapeHtml(item.name);
       card.innerHTML = `
-        <div class="art-thumb-wrap"><img class="art-thumb" src="${thumbUrl}" alt="${item.name}"></div>
-        <div class="art-card-title">${item.name}</div>
+        <div class="art-thumb-wrap"><img class="art-thumb" src="${thumbUrl}" alt="${safeName}"></div>
+        <div class="art-card-title" title="${safeName}">${safeName}</div>
         <div class="art-card-meta">
           <span>${item.width}×${item.height}</span>
           <span class="pill-tag ${pct >= 100 ? 'done' : 'progress'}">${pct >= 100 ? '✓ Done' : pct + '%'}</span>
@@ -1012,7 +1020,7 @@ function renderCutoutCanvas() {
         ctx.fillRect(px, py, half, half);
         ctx.fillRect(px + half, py + half, cell - half, cell - half);
       } else {
-        ctx.fillStyle = item.palette[item.grid[idx]] || '#cccccc';
+        ctx.fillStyle = getStickerPixelColor(item, idx);
         ctx.fillRect(px, py, cell, cell);
       }
     }
@@ -1040,7 +1048,7 @@ function floodFillTransparent(startX, startY) {
   const w = item.width;
   const h = item.height;
   const startIdx = startY * w + startX;
-  const targetColor = item.grid[startIdx];
+  const targetHex = getStickerPixelColor(item, startIdx).toLowerCase();
   const mask = cutoutState.mask;
   const targetState = mask[startIdx] ? 0 : 1; // toggle if already transparent
   const visited = new Uint8Array(w * h);
@@ -1061,7 +1069,7 @@ function floodFillTransparent(startX, startY) {
     ];
     for (let n = 0; n < 4; n++) {
       const ni = neighbors[n];
-      if (ni >= 0 && !visited[ni] && item.grid[ni] === targetColor) {
+      if (ni >= 0 && !visited[ni] && getStickerPixelColor(item, ni).toLowerCase() === targetHex) {
         visited[ni] = 1;
         queue.push(ni);
       }
@@ -1086,14 +1094,14 @@ function autoRemoveBackground() {
     if (w > 1) borderIndices.push(y * w + (w - 1));
   }
   borderIndices.forEach(idx => {
-    const c = item.grid[idx];
+    const c = getStickerPixelColor(item, idx).toLowerCase();
     counts.set(c, (counts.get(c) || 0) + 1);
   });
 
-  let bgColor = item.grid[0];
+  let bgHex = getStickerPixelColor(item, 0).toLowerCase();
   let bestCount = -1;
   for (const [c, cnt] of counts.entries()) {
-    if (cnt > bestCount) { bestCount = cnt; bgColor = c; }
+    if (cnt > bestCount) { bestCount = cnt; bgHex = c; }
   }
 
   pushCutoutUndo();
@@ -1101,7 +1109,7 @@ function autoRemoveBackground() {
   const visited = new Uint8Array(w * h);
   const queue = [];
   borderIndices.forEach(idx => {
-    if (!visited[idx] && item.grid[idx] === bgColor) {
+    if (!visited[idx] && getStickerPixelColor(item, idx).toLowerCase() === bgHex) {
       visited[idx] = 1;
       queue.push(idx);
     }
@@ -1122,7 +1130,7 @@ function autoRemoveBackground() {
     ];
     for (let n = 0; n < 4; n++) {
       const ni = neighbors[n];
-      if (ni >= 0 && !visited[ni] && item.grid[ni] === bgColor) {
+      if (ni >= 0 && !visited[ni] && getStickerPixelColor(item, ni).toLowerCase() === bgHex) {
         visited[ni] = 1;
         queue.push(ni);
       }
@@ -1155,10 +1163,10 @@ function applyCutoutAtPointer(clientX, clientY, isFirstTap) {
   } else if (tool === 'color') {
     if (!isFirstTap) return;
     pushCutoutUndo();
-    const targetColor = item.grid[idx];
+    const targetHex = getStickerPixelColor(item, idx).toLowerCase();
     const targetState = cutoutState.mask[idx] ? 0 : 1;
     for (let i = 0; i < item.grid.length; i++) {
-      if (item.grid[i] === targetColor) cutoutState.mask[i] = targetState;
+      if (getStickerPixelColor(item, i).toLowerCase() === targetHex) cutoutState.mask[i] = targetState;
     }
     playPopSound();
   } else if (tool === 'erase') {
@@ -1220,6 +1228,9 @@ function confirmCutoutToScene() {
       palette: item.palette.slice(),
       grid: Uint16Array.from(item.grid),
       mask: new Uint8Array(cutoutState.mask),
+      customColors: (item.customColors && Object.keys(item.customColors).length > 0)
+        ? { ...item.customColors }
+        : null,
       x: Math.max(2, Math.min(SCENE_W - drawW - 2, (SCENE_W - drawW) / 2 + stagger)),
       y: Math.max(2, Math.min(SCENE_H - drawH - 2, SCENE_H - drawH - 6)),
       scale: defaultScale,
