@@ -276,6 +276,7 @@ function showToast(msg) {
 }
 
 function showLoading(text) {
+  resetPointerState();
   $('loadingText').textContent = text || 'Working…';
   $('loadingOverlay').classList.remove('hidden');
 }
@@ -465,7 +466,15 @@ function renderLibraryView() {
   });
 }
 
+function resetAllInteractivePointerStates() {
+  resetPointerState();
+  resetCropPointerState();
+  if (typeof resetScenePointerState === 'function') resetScenePointerState(false);
+  if (typeof resetCutoutPointerState === 'function') resetCutoutPointerState();
+}
+
 function showHomeView() {
+  resetAllInteractivePointerStates();
   stopConfetti();
   document.body.classList.remove('lock-scroll');
   $('homeView').classList.remove('hidden');
@@ -479,6 +488,7 @@ function showHomeView() {
 }
 
 function showLibraryView() {
+  resetAllInteractivePointerStates();
   stopConfetti();
   document.body.classList.remove('lock-scroll');
   $('homeView').classList.add('hidden');
@@ -492,6 +502,7 @@ function showLibraryView() {
 }
 
 function showPaintView() {
+  resetAllInteractivePointerStates();
   document.body.classList.add('lock-scroll');
   $('homeView').classList.add('hidden');
   $('libraryView').classList.add('hidden');
@@ -501,6 +512,7 @@ function showPaintView() {
 }
 
 function showScenePickerView() {
+  resetAllInteractivePointerStates();
   stopConfetti();
   document.body.classList.remove('lock-scroll');
   $('homeView').classList.add('hidden');
@@ -512,6 +524,7 @@ function showScenePickerView() {
 }
 
 function showSceneStudioView() {
+  resetAllInteractivePointerStates();
   document.body.classList.add('lock-scroll');
   $('homeView').classList.add('hidden');
   $('libraryView').classList.add('hidden');
@@ -525,6 +538,7 @@ function showSceneStudioView() {
 }
 
 function openDeleteModal(id, name, type = 'picture') {
+  resetAllInteractivePointerStates();
   pendingDeleteId = id;
   pendingDeleteType = type;
   $('deleteMsg').textContent = type === 'scene'
@@ -557,6 +571,7 @@ function getCellDisplayColor(session, idx) {
 }
 
 function startPaintingSession(item, savedEntry, preserveReturnView = false) {
+  resetPointerState();
   if (!preserveReturnView) {
     returnView = $('libraryView').classList.contains('hidden') ? 'home' : 'library';
   }
@@ -671,6 +686,7 @@ function startRepaintCopy(sourceItem, fromPaintView = false) {
 
 function openRepaintConfirmModal() {
   if (!currentSession) return;
+  resetPointerState();
   const nextName = getNextRepaintTitle(currentSession.name, loadSavedLibrary());
   $('repaintMsg').textContent = `Start a fresh blank "${nextName}"? Your current "${currentSession.name}" stays safely saved in My Pictures.`;
   $('repaintModal').classList.remove('hidden');
@@ -991,11 +1007,15 @@ function scheduleSaveProgress() {
 function checkFullCompletion() {
   if (currentSession.doneCells >= currentSession.totalCells && !currentSession.completedModalShown) {
     currentSession.completedModalShown = true;
+    resetPointerState();
     saveSessionProgress(currentSession);
     playChimeSound();
     launchConfetti();
     $('completeMsg').textContent = `Awesome job! You finished "${currentSession.name}"!`;
-    setTimeout(() => $('completeModal').classList.remove('hidden'), 450);
+    setTimeout(() => {
+      resetPointerState();
+      $('completeModal').classList.remove('hidden');
+    }, 450);
   }
 }
 
@@ -1116,6 +1136,25 @@ let lastPinchDist = null;
 let lastPinchMid = null;
 let isPaintingStroke = false;
 
+function resetPointerState() {
+  const canvas = $('paintCanvas');
+  if (canvas && typeof canvas.releasePointerCapture === 'function') {
+    for (const id of activePointers.keys()) {
+      try {
+        if (!canvas.hasPointerCapture || canvas.hasPointerCapture(id)) {
+          canvas.releasePointerCapture(id);
+        }
+      } catch (_) {}
+    }
+  }
+  activePointers.clear();
+  isPanningMouse = false;
+  lastPanPos = null;
+  lastPinchDist = null;
+  lastPinchMid = null;
+  isPaintingStroke = false;
+}
+
 function setupPaintCanvasEvents() {
   const canvas = $('paintCanvas');
 
@@ -1123,14 +1162,36 @@ function setupPaintCanvasEvents() {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!currentSession) return;
-    canvas.setPointerCapture(e.pointerId);
-    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (activePointers.size === 2) {
+    // A primary pointer arriving while the map still holds other pointers proves
+    // those previous pointers were dropped without pointerup/pointercancel.
+    if (e.isPrimary && activePointers.size > 0 && !activePointers.has(e.pointerId)) {
+      resetPointerState();
+    }
+
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
+    activePointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY,
+      pointerType: e.pointerType || 'mouse',
+      downAt: performance.now()
+    });
+
+    if (activePointers.size >= 2) {
       isPaintingStroke = false;
-      const pts = Array.from(activePointers.values());
-      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      isPanningMouse = false;
+      lastPanPos = null;
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      } else {
+        lastPinchDist = null;
+        lastPinchMid = null;
+      }
       return;
     }
 
@@ -1146,29 +1207,37 @@ function setupPaintCanvasEvents() {
 
   canvas.addEventListener('pointermove', (e) => {
     if (!currentSession || !activePointers.has(e.pointerId)) return;
-    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const prev = activePointers.get(e.pointerId);
+    activePointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY,
+      pointerType: (prev && prev.pointerType) || e.pointerType || 'mouse',
+      downAt: prev ? prev.downAt : performance.now()
+    });
 
-    if (activePointers.size === 2) {
-      const pts = Array.from(activePointers.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+    if (activePointers.size >= 2) {
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
 
-      if (lastPinchDist && lastPinchMid) {
-        const rect = $('canvasStage').getBoundingClientRect();
-        const factor = dist / lastPinchDist;
-        const newScale = Math.max(viewState.minScale, Math.min(viewState.maxScale, viewState.scale * factor));
-        const ratio = newScale / viewState.scale;
+        if (lastPinchDist && lastPinchDist > 0 && lastPinchMid) {
+          const rect = $('canvasStage').getBoundingClientRect();
+          const factor = dist / lastPinchDist;
+          const newScale = Math.max(viewState.minScale, Math.min(viewState.maxScale, viewState.scale * factor));
+          const ratio = newScale / viewState.scale;
 
-        const cx = mid.x - rect.left;
-        const cy = mid.y - rect.top;
-        viewState.offsetX = cx - (cx - viewState.offsetX) * ratio + (mid.x - lastPinchMid.x);
-        viewState.offsetY = cy - (cy - viewState.offsetY) * ratio + (mid.y - lastPinchMid.y);
-        viewState.scale = newScale;
-        renderPaintCanvas();
+          const cx = mid.x - rect.left;
+          const cy = mid.y - rect.top;
+          viewState.offsetX = cx - (cx - viewState.offsetX) * ratio + (mid.x - lastPinchMid.x);
+          viewState.offsetY = cy - (cy - viewState.offsetY) * ratio + (mid.y - lastPinchMid.y);
+          viewState.scale = newScale;
+          renderPaintCanvas();
+        }
+
+        lastPinchDist = dist;
+        lastPinchMid = mid;
       }
-
-      lastPinchDist = dist;
-      lastPinchMid = mid;
       return;
     }
 
@@ -1186,7 +1255,9 @@ function setupPaintCanvasEvents() {
   });
 
   function endPointer(e) {
-    activePointers.delete(e.pointerId);
+    if (e && e.pointerId !== undefined) {
+      activePointers.delete(e.pointerId);
+    }
     if (activePointers.size < 2) {
       lastPinchDist = null;
       lastPinchMid = null;
@@ -1200,6 +1271,66 @@ function setupPaintCanvasEvents() {
 
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('lostpointercapture', endPointer);
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+
+  // Reconcile with hardware touch count on iOS/iPadOS so dropped pointer events
+  // (palm rejection, multitasking/dock gestures, edge swipes) can never stick.
+  function handleTouchEndReconcile(e) {
+    if (e.touches && e.touches.length === 0) {
+      resetPointerState();
+    }
+  }
+  window.addEventListener('touchend', handleTouchEndReconcile, { passive: true });
+  window.addEventListener('touchcancel', handleTouchEndReconcile, { passive: true });
+
+  window.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1 || activePointers.size === 0) return;
+
+    const now = performance.now();
+    if (e.target !== canvas) {
+      resetPointerState();
+      return;
+    }
+
+    if (activePointers.size > 1) {
+      const entries = Array.from(activePointers.entries());
+      const [latestId, latestPtr] = entries[entries.length - 1];
+      if (latestPtr && latestPtr.pointerType === 'touch' && (now - latestPtr.downAt) < 100) {
+        for (const [id] of entries) {
+          if (id !== latestId) {
+            try {
+              if (canvas.hasPointerCapture && canvas.hasPointerCapture(id)) {
+                canvas.releasePointerCapture(id);
+              }
+            } catch (_) {}
+            activePointers.delete(id);
+          }
+        }
+        lastPinchDist = null;
+        lastPinchMid = null;
+        isPanningMouse = false;
+        lastPanPos = null;
+        if (currentSession && !isPaintingStroke) {
+          isPaintingStroke = true;
+          paintAtClientPos(latestPtr.x, latestPtr.y);
+        }
+      } else {
+        resetPointerState();
+      }
+      return;
+    }
+
+    const onlyPtr = activePointers.values().next().value;
+    if (!onlyPtr || onlyPtr.pointerType !== 'touch' || (now - onlyPtr.downAt) > 50) {
+      resetPointerState();
+    }
+  }, { passive: true });
+
+  window.addEventListener('blur', resetPointerState);
+  window.addEventListener('pagehide', resetPointerState);
+  document.addEventListener('visibilitychange', resetPointerState);
 
   canvas.addEventListener('wheel', (e) => {
     if (!currentSession) return;
@@ -1339,11 +1470,26 @@ const wizardState = {
   colorCount: 12,
   vibrancy: 15,
   cropCanvasRect: { x: 0, y: 0, w: 0, h: 0 },
+  dragPointerId: null,
   dragMode: null,
   dragStart: null,
   croppedCanvas: null,
   result: null
 };
+
+function resetCropPointerState() {
+  const canvas = $('cropCanvas');
+  if (canvas && wizardState.dragPointerId !== null && typeof canvas.releasePointerCapture === 'function') {
+    try {
+      if (!canvas.hasPointerCapture || canvas.hasPointerCapture(wizardState.dragPointerId)) {
+        canvas.releasePointerCapture(wizardState.dragPointerId);
+      }
+    } catch (_) {}
+  }
+  wizardState.dragPointerId = null;
+  wizardState.dragMode = null;
+  wizardState.dragStart = null;
+}
 
 async function handlePhotoSelected(file) {
   if (!file) return;
@@ -1417,6 +1563,8 @@ async function handlePhotoSelected(file) {
 }
 
 function openWizardStep(step) {
+  resetPointerState();
+  resetCropPointerState();
   document.body.classList.add('lock-scroll');
   $('photoWizard').classList.remove('hidden');
   if (step === 1) {
@@ -1435,6 +1583,7 @@ function openWizardStep(step) {
 }
 
 function closeWizard() {
+  resetCropPointerState();
   $('photoWizard').classList.add('hidden');
   if ($('paintView').classList.contains('hidden') && $('sceneStudioView').classList.contains('hidden')) {
     document.body.classList.remove('lock-scroll');
@@ -1543,6 +1692,13 @@ function setupCropCanvasEvents() {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!wizardState.srcCanvas) return;
+    if (wizardState.dragPointerId !== null) {
+      if (e.isPrimary) {
+        resetCropPointerState();
+      } else {
+        return;
+      }
+    }
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
@@ -1561,13 +1717,16 @@ function setupCropCanvasEvents() {
     else if (px >= cx && px <= cx + cw && py >= cy && py <= cy + ch) mode = 'move';
 
     if (!mode) return;
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    wizardState.dragPointerId = e.pointerId;
     wizardState.dragMode = mode;
     wizardState.dragStart = { px, py, crop: { ...wizardState.crop } };
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!wizardState.dragMode || !wizardState.dragStart) return;
+    if (!wizardState.dragMode || !wizardState.dragStart || e.pointerId !== wizardState.dragPointerId) return;
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
@@ -1614,12 +1773,27 @@ function setupCropCanvasEvents() {
     renderCropCanvas();
   });
 
-  function endDrag() {
-    wizardState.dragMode = null;
-    wizardState.dragStart = null;
+  function endDrag(e) {
+    if (!e || e.pointerId === undefined || e.pointerId === wizardState.dragPointerId) {
+      resetCropPointerState();
+    }
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  function handleCropTouchEnd(e) {
+    if (e.touches && e.touches.length === 0) {
+      resetCropPointerState();
+    }
+  }
+  window.addEventListener('touchend', handleCropTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', handleCropTouchEnd, { passive: true });
+  window.addEventListener('blur', resetCropPointerState);
+  window.addEventListener('pagehide', resetCropPointerState);
+  document.addEventListener('visibilitychange', resetCropPointerState);
 }
 
 function boostVibrancy(r, g, b, boostPct) {

@@ -1798,6 +1798,7 @@ function renderScenePickerView() {
 }
 
 function createNewScene(starter) {
+  resetScenePointerState(false);
   activeScene = {
     id: 'myscene-' + Date.now(),
     sceneId: starter.id,
@@ -1811,6 +1812,7 @@ function createNewScene(starter) {
 }
 
 function openSavedScene(entry) {
+  resetScenePointerState(false);
   const starter = STARTER_SCENES.find(s => s.id === entry.sceneId) || STARTER_SCENES[0];
   activeScene = {
     id: entry.id,
@@ -1982,11 +1984,35 @@ function hitTestSceneSticker(sceneX, sceneY) {
   return null;
 }
 
+function resetScenePointerState(shouldSave = false) {
+  const hadDrag = !!sceneDrag;
+  const canvas = $('sceneCanvas');
+  if (canvas && sceneDrag && sceneDrag.pointerId !== undefined && typeof canvas.releasePointerCapture === 'function') {
+    try {
+      if (!canvas.hasPointerCapture || canvas.hasPointerCapture(sceneDrag.pointerId)) {
+        canvas.releasePointerCapture(sceneDrag.pointerId);
+      }
+    } catch (_) {}
+  }
+  sceneDrag = null;
+  if (shouldSave && hadDrag && activeScene) {
+    scheduleSaveActiveScene();
+  }
+}
+
 function setupSceneCanvasEvents() {
   const canvas = $('sceneCanvas');
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!activeScene) return;
+    if (sceneDrag !== null) {
+      if (e.isPrimary) {
+        resetScenePointerState(true);
+      } else {
+        return;
+      }
+    }
+
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
@@ -1999,8 +2025,11 @@ function setupSceneCanvasEvents() {
       const hx = (curSel.x + curSel.width * curSel.scale) * sceneMetrics.scale;
       const hy = (curSel.y + curSel.height * curSel.scale) * sceneMetrics.scale;
       if (Math.hypot(px - hx, py - hy) <= 22) {
-        canvas.setPointerCapture(e.pointerId);
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
         sceneDrag = {
+          pointerId: e.pointerId,
           mode: 'resize',
           sticker: curSel,
           startPx: px,
@@ -2013,8 +2042,11 @@ function setupSceneCanvasEvents() {
     const hit = hitTestSceneSticker(sx, sy);
     if (hit) {
       selectedStickerUid = hit.uid;
-      canvas.setPointerCapture(e.pointerId);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (_) {}
       sceneDrag = {
+        pointerId: e.pointerId,
         mode: 'move',
         sticker: hit,
         offsetX: sx - hit.x,
@@ -2023,6 +2055,7 @@ function setupSceneCanvasEvents() {
       updateSceneDockUI();
       scheduleSceneRender();
     } else {
+      resetScenePointerState(false);
       selectedStickerUid = null;
       updateSceneDockUI();
       scheduleSceneRender();
@@ -2030,7 +2063,7 @@ function setupSceneCanvasEvents() {
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!sceneDrag || !activeScene) return;
+    if (!sceneDrag || !activeScene || e.pointerId !== sceneDrag.pointerId) return;
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
@@ -2054,14 +2087,27 @@ function setupSceneCanvasEvents() {
     }
   });
 
-  function endSceneDrag() {
-    if (sceneDrag) {
-      sceneDrag = null;
-      scheduleSaveActiveScene();
+  function endSceneDrag(e) {
+    if (sceneDrag && (!e || e.pointerId === undefined || e.pointerId === sceneDrag.pointerId)) {
+      resetScenePointerState(true);
     }
   }
   canvas.addEventListener('pointerup', endSceneDrag);
   canvas.addEventListener('pointercancel', endSceneDrag);
+  canvas.addEventListener('lostpointercapture', endSceneDrag);
+  window.addEventListener('pointerup', endSceneDrag);
+  window.addEventListener('pointercancel', endSceneDrag);
+
+  function handleSceneTouchEnd(e) {
+    if (e.touches && e.touches.length === 0 && sceneDrag) {
+      resetScenePointerState(true);
+    }
+  }
+  window.addEventListener('touchend', handleSceneTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', handleSceneTouchEnd, { passive: true });
+  window.addEventListener('blur', () => resetScenePointerState(true));
+  window.addEventListener('pagehide', () => resetScenePointerState(true));
+  document.addEventListener('visibilitychange', () => resetScenePointerState(true));
 }
 
 function exportActiveScenePng() {
@@ -2103,6 +2149,7 @@ function exportActiveScenePng() {
 let creationPickerTab = 'mine';
 
 function openCreationPickerModal() {
+  resetScenePointerState(false);
   const savedLib = loadSavedLibrary();
   const hasMine = Object.keys(savedLib).length > 0;
   creationPickerTab = hasMine ? 'mine' : 'library';
@@ -2189,10 +2236,26 @@ const cutoutState = {
   undoStack: [],
   tool: 'wand',
   cellSize: 16,
-  isDragging: false
+  isDragging: false,
+  dragPointerId: null
 };
 
+function resetCutoutPointerState() {
+  const canvas = $('cutoutCanvas');
+  if (canvas && cutoutState.dragPointerId !== null && typeof canvas.releasePointerCapture === 'function') {
+    try {
+      if (!canvas.hasPointerCapture || canvas.hasPointerCapture(cutoutState.dragPointerId)) {
+        canvas.releasePointerCapture(cutoutState.dragPointerId);
+      }
+    } catch (_) {}
+  }
+  cutoutState.isDragging = false;
+  cutoutState.dragPointerId = null;
+}
+
 function openCutoutEditor({ item, existingSticker }) {
+  resetScenePointerState(false);
+  resetCutoutPointerState();
   cutoutState.item = item;
   cutoutState.existingSticker = existingSticker;
   const total = item.width * item.height;
@@ -2202,6 +2265,7 @@ function openCutoutEditor({ item, existingSticker }) {
   cutoutState.undoStack = [];
   cutoutState.tool = 'wand';
   cutoutState.isDragging = false;
+  cutoutState.dragPointerId = null;
 
   document.querySelectorAll('#cutoutToolRow .dark-chip').forEach(b => {
     b.classList.toggle('active', b.dataset.tool === 'wand');
@@ -2213,6 +2277,7 @@ function openCutoutEditor({ item, existingSticker }) {
 }
 
 function closeCutoutEditor() {
+  resetCutoutPointerState();
   $('cutoutModal').classList.add('hidden');
   cutoutState.item = null;
   cutoutState.existingSticker = null;
@@ -2432,19 +2497,47 @@ function setupCutoutCanvasEvents() {
   const canvas = $('cutoutCanvas');
   canvas.addEventListener('pointerdown', (e) => {
     if (!cutoutState.item) return;
-    canvas.setPointerCapture(e.pointerId);
+    if (cutoutState.isDragging) {
+      if (e.isPrimary) {
+        resetCutoutPointerState();
+      } else {
+        return;
+      }
+    }
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
     cutoutState.isDragging = true;
+    cutoutState.dragPointerId = e.pointerId;
     applyCutoutAtPointer(e.clientX, e.clientY, true);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!cutoutState.isDragging) return;
+    if (!cutoutState.isDragging || e.pointerId !== cutoutState.dragPointerId) return;
     if (cutoutState.tool === 'erase' || cutoutState.tool === 'restore') {
       applyCutoutAtPointer(e.clientX, e.clientY, false);
     }
   });
-  function endCutoutDrag() { cutoutState.isDragging = false; }
+  function endCutoutDrag(e) {
+    if (!e || e.pointerId === undefined || e.pointerId === cutoutState.dragPointerId) {
+      resetCutoutPointerState();
+    }
+  }
   canvas.addEventListener('pointerup', endCutoutDrag);
   canvas.addEventListener('pointercancel', endCutoutDrag);
+  canvas.addEventListener('lostpointercapture', endCutoutDrag);
+  window.addEventListener('pointerup', endCutoutDrag);
+  window.addEventListener('pointercancel', endCutoutDrag);
+
+  function handleCutoutTouchEnd(e) {
+    if (e.touches && e.touches.length === 0) {
+      resetCutoutPointerState();
+    }
+  }
+  window.addEventListener('touchend', handleCutoutTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', handleCutoutTouchEnd, { passive: true });
+  window.addEventListener('blur', resetCutoutPointerState);
+  window.addEventListener('pagehide', resetCutoutPointerState);
+  document.addEventListener('visibilitychange', resetCutoutPointerState);
 }
 
 function confirmCutoutToScene() {
