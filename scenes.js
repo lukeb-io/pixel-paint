@@ -7,7 +7,7 @@ const SCENE_W = 96;
 const SCENE_H = 60;
 const sceneBgCache = new Map();
 
-// 11 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
+// 16 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
 const STARTER_SCENES = [
   { id: 'scene-countryside', name: 'Countryside', emoji: '🌻', desc: 'Sunny rolling hills, red barn & flowers' },
   { id: 'scene-buildingsite', name: 'Building Site', emoji: '🏗️', desc: 'Yellow crane, dirt mounds & brick wall' },
@@ -19,7 +19,12 @@ const STARTER_SCENES = [
   { id: 'scene-garden', name: 'Garden', emoji: '🌷', desc: 'Picket fence, shed, flowerbeds, pond & butterflies' },
   { id: 'scene-musicshow', name: 'Music Show', emoji: '🎸', desc: 'Concert stage, spotlights, speakers & crowd' },
   { id: 'scene-bowserscastle', name: "Bowser's Castle", emoji: '🔥', desc: 'Volcanic fortress, spiked towers, bridge & lava moat' },
-  { id: 'scene-mansion', name: 'Minecraft Woodland Mansion', emoji: '🏚️', desc: 'Oak pillars, birch walls, bookshelf, banner & carpet' }
+  { id: 'scene-mansion', name: 'Minecraft Woodland Mansion', emoji: '🏚️', desc: 'Oak pillars, birch walls, bookshelf, banner & carpet' },
+  { id: 'scene-lake', name: 'Lake', emoji: '🏞️', desc: 'Pine hills, grassy shore, wooden jetty, reeds & lily pads' },
+  { id: 'scene-snowyvillage', name: 'Snowy Village', emoji: '❄️', desc: 'Winter twilight sky, cosy cottages, pines & snowman' },
+  { id: 'scene-chemicalplant', name: 'Sonic Chemical Plant Zone', emoji: '🧪', desc: 'Night skyline, girders, hazard stripes & pink liquid' },
+  { id: 'scene-livingroom', name: 'Living Room', emoji: '🛋️', desc: 'Cosy sofa, sunny window, lamp, plant, picture & rug' },
+  { id: 'scene-opensea', name: 'Open Sea', emoji: '🌊', desc: 'Sunny sky, seagulls, rolling ocean waves & deep water' }
 ];
 
 function pxRect(ctx, x, y, w, h, color) {
@@ -778,7 +783,7 @@ function getSceneBackgroundCanvas(sceneId) {
     [[24, 22], [35, 17], [50, 11], [82, 22], [92, 16]].forEach(([ex, ey]) => {
       pxRect(ctx, ex, ey, 1, 1, '#facc15');
     });
-  } else {
+  } else if (sceneId === 'scene-mansion') {
     // Minecraft Woodland Mansion (Interior)
     // Dark oak ceiling & beams
     pxRect(ctx, 0, 0, 96, 8, '#3b2314');
@@ -905,6 +910,680 @@ function getSceneBackgroundCanvas(sceneId) {
         pxRect(ctx, 48 - innerHalf, y, innerHalf * 2, 1, (y % 2 === 0) ? '#dc2626' : '#b91c1c'); // rich red center runner
       }
     }
+  } else if (sceneId === 'scene-lake') {
+    // 🏞️ Lake — bright sky, clouds, pine hills, grassy shore, reeds/cattails, wooden jetty & sparkling lake with lily pads
+    // Bright sky bands
+    pxRect(ctx, 0, 0, 96, 8, '#38bdf8');
+    pxRect(ctx, 0, 8, 96, 8, '#7dd3fc');
+    pxRect(ctx, 0, 16, 96, 12, '#bae6fd');
+    // Warm sun & gentle halo
+    pxCircle(ctx, 81, 8, 7, 'rgba(254, 240, 138, 0.28)');
+    pxCircle(ctx, 81, 8, 4, '#fde047');
+    pxCircle(ctx, 81, 8, 2, '#fef9c3');
+    // Fluffy pixel clouds
+    pxCloud(ctx, 9, 5, 1, '#ffffff', '#e0f2fe');
+    pxCloud(ctx, 43, 6, 1, '#ffffff', '#e0f2fe');
+    // Distant misty pine-covered hills (smooth organic rolling slopes)
+    for (let x = 0; x < 96; x++) {
+      const h1 = Math.round(20 + Math.sin(x * 0.065) * 3 + Math.cos(x * 0.13) * 1.2);
+      pxRect(ctx, x, h1, 1, 31 - h1, '#0f766e');
+      pxRect(ctx, x, h1, 1, 1, '#115e59');
+      const h2 = Math.round(24 + Math.sin(x * 0.085 + 1.9) * 2.4);
+      pxRect(ctx, x, h2, 1, 31 - h2, '#15803d');
+    }
+    // Crisp layered pine trees lining the distant hills
+    [
+      [4, 15], [10, 17], [17, 15], [24, 18], [32, 19],
+      [54, 18], [62, 16], [70, 17], [84, 15], [91, 17]
+    ].forEach(([tx, ty]) => {
+      pxRect(ctx, tx + 2, ty + 9, 2, 3, '#5c3a21');
+      pxRect(ctx, tx + 2, ty, 2, 2, '#14532d');
+      pxRect(ctx, tx + 1, ty + 2, 4, 2, '#064e3b');
+      pxRect(ctx, tx, ty + 4, 6, 3, '#14532d');
+      pxRect(ctx, tx - 1, ty + 7, 8, 3, '#064e3b');
+      // Sun-kissed right highlight
+      pxRect(ctx, tx + 3, ty + 2, 1, 2, '#16a34a');
+      pxRect(ctx, tx + 4, ty + 4, 2, 2, '#16a34a');
+      pxRect(ctx, tx + 4, ty + 7, 2, 2, '#15803d');
+    });
+    // Calm sparkling blue lake water filling the lower half
+    pxRect(ctx, 0, 30, 96, 6, '#38bdf8');
+    pxRect(ctx, 0, 36, 96, 8, '#0ea5e9');
+    pxRect(ctx, 0, 44, 96, 8, '#0284c7');
+    pxRect(ctx, 0, 52, 96, 8, '#0369a1');
+    // Soft shoreline shadow & gentle pine reflections
+    [[26, 31, 12], [44, 31, 15], [63, 31, 10]].forEach(([rx, ry, rw]) => {
+      pxRect(ctx, rx, ry, rw, 1, 'rgba(15, 118, 110, 0.20)');
+      pxRect(ctx, rx + 2, ry + 1, rw - 4, 1, 'rgba(15, 118, 110, 0.12)');
+    });
+    // Sunlit water shimmer column on right
+    [[77, 32, 8], [75, 35, 11], [78, 38, 7], [76, 41, 6], [79, 45, 4]].forEach(([sx, sy, sw]) => {
+      pxRect(ctx, sx, sy, sw, 1, '#fef9c3');
+    });
+    // Calm sparkling ripples across the lake
+    [
+      [34, 34, 5], [48, 33, 6], [62, 35, 5], [38, 40, 7], [55, 39, 5],
+      [28, 46, 6], [46, 44, 5], [68, 43, 6], [18, 51, 6], [42, 52, 5],
+      [62, 55, 7], [82, 50, 5], [32, 57, 6], [74, 57, 5]
+    ].forEach(([rx, ry, rw], i) => {
+      pxRect(ctx, rx, ry, rw, 1, i % 3 === 0 ? '#ffffff' : '#bae6fd');
+      pxRect(ctx, rx + 1, ry + 1, Math.max(2, rw - 2), 1, 'rgba(224, 242, 254, 0.45)');
+    });
+    // Grassy shoreline curving around the far bank and coves
+    for (let x = 0; x < 96; x++) {
+      let bankBottom = 30;
+      if (x < 24) bankBottom = Math.round(35 - (x / 24) * 5);
+      else if (x > 74) bankBottom = Math.round(30 + ((x - 74) / 22) * 5);
+      else bankBottom = Math.round(29 + Math.sin(x * 0.16) * 1);
+      pxRect(ctx, x, 26, 1, bankBottom - 26, '#22c55e');
+      pxRect(ctx, x, 26, 1, 2, '#4ade80');
+      pxRect(ctx, x, bankBottom - 2, 1, 2, '#16a34a');
+      pxRect(ctx, x, bankBottom, 1, 1, '#a16207'); // earthy water edge
+    }
+    // Small grassy bank corner on bottom-left foreground
+    for (let y = 52; y < 60; y++) {
+      const w = Math.round(4 + (y - 52) * 1.4);
+      pxRect(ctx, 0, y, w, 1, y < 54 ? '#4ade80' : '#16a34a');
+      pxRect(ctx, w, y, 1, 1, '#a16207');
+    }
+    // Small wooden jetty / pier extending from the left shore
+    // Submerged support pilings with gentle water ripple rings
+    [4, 12, 20, 27].forEach(px => {
+      pxRect(ctx, px, 35, 2, 10, '#78350f');
+      pxRect(ctx, px + 1, 35, 1, 10, '#451a03');
+      pxRect(ctx, px - 1, 44, 4, 1, '#bae6fd');
+      pxRect(ctx, px, 45, 2, 1, 'rgba(255, 255, 255, 0.7)');
+    });
+    // Pier horizontal deck & plank seams
+    pxRect(ctx, 0, 36, 30, 5, '#b45309');
+    pxRect(ctx, 0, 36, 30, 1, '#f59e0b'); // sunlit top edge
+    pxRect(ctx, 0, 37, 30, 2, '#d97706'); // deck planks
+    pxRect(ctx, 0, 40, 30, 1, '#78350f'); // shaded underside trim
+    for (let x = 2; x < 30; x += 3) {
+      pxRect(ctx, x, 36, 1, 4, '#78350f');
+    }
+    // Bollard posts rising slightly above the pier deck
+    [4, 12, 20, 27].forEach(px => {
+      pxRect(ctx, px, 33, 2, 3, '#92400e');
+      pxRect(ctx, px, 33, 2, 1, '#f59e0b');
+      pxRect(ctx, px + 1, 34, 1, 2, '#5c3a21');
+    });
+    // Reeds & cattails along left and right shorelines
+    [
+      [2, 26, 9, true], [5, 28, 7, false], [8, 25, 9, true], [14, 27, 7, false],
+      [3, 47, 8, true], [6, 49, 7, false], [9, 50, 7, true],
+      [81, 27, 7, false], [84, 25, 9, true], [88, 26, 8, false], [91, 24, 10, true], [94, 27, 8, false]
+    ].forEach(([rx, ry, rh, hasCattail]) => {
+      pxRect(ctx, rx, ry, 1, rh, '#15803d');
+      pxRect(ctx, rx + 1, ry + 2, 1, Math.max(2, rh - 3), '#22c55e');
+      if (hasCattail) {
+        pxRect(ctx, rx, ry - 1, 1, 1, '#4ade80'); // tip
+        pxRect(ctx, rx, ry, 2, 4, '#78350f');     // brown cattail head
+        pxRect(ctx, rx, ry + 1, 1, 2, '#92400e'); // highlight
+      }
+    });
+    // Floating lily pads & blooming pink water lilies
+    [
+      [38, 48, 6, 3, false], [51, 53, 6, 3, true], [65, 46, 5, 2, true],
+      [78, 53, 6, 3, false], [30, 55, 5, 2, false]
+    ].forEach(([lx, ly, lw, lh, hasFlower]) => {
+      pxRect(ctx, lx, ly, lw, lh, '#15803d');
+      pxRect(ctx, lx + 1, ly, lw - 2, 1, '#4ade80');
+      pxRect(ctx, lx + 1, ly + 1, lw - 2, Math.max(1, lh - 1), '#22c55e');
+      pxRect(ctx, lx + lw - 1, ly, 1, 1, '#0284c7'); // classic lily pad notch
+      if (hasFlower) {
+        pxRect(ctx, lx + 1, ly - 1, 3, 2, '#f472b6');
+        pxRect(ctx, lx + 2, ly - 2, 1, 1, '#fbcfe8');
+        pxRect(ctx, lx + 2, ly - 1, 1, 1, '#fef08a');
+      }
+    });
+  } else if (sceneId === 'scene-snowyvillage') {
+    // ❄️ Snowy Village — winter twilight sky, falling snowflakes, snow-dusted pines, cosy cottages, snowy path & snowman
+    // Crisp winter twilight sky bands
+    pxRect(ctx, 0, 0, 96, 8, '#172554');
+    pxRect(ctx, 0, 8, 96, 9, '#1e3a8a');
+    pxRect(ctx, 0, 17, 96, 9, '#1d4ed8');
+    pxRect(ctx, 0, 26, 96, 7, '#3b82f6');
+    pxRect(ctx, 0, 33, 96, 5, '#93c5fd');
+    // Glowing winter crescent moon top-left
+    pxCircle(ctx, 11, 8, 6, 'rgba(224, 242, 254, 0.16)');
+    pxCircle(ctx, 11, 8, 4, '#fef9c3');
+    pxCircle(ctx, 13, 7, 3, '#172554');
+    // Crisp twilight stars
+    [[26, 5], [38, 8], [52, 4], [67, 7], [81, 5], [90, 10], [45, 13], [74, 13]].forEach(([sx, sy]) => {
+      pxRect(ctx, sx, sy, 1, 1, '#e0f2fe');
+    });
+    // Distant snow-covered alpine hills
+    for (let x = 0; x < 96; x++) {
+      const mh = Math.round(28 + Math.sin(x * 0.075 + 0.6) * 4 + Math.cos(x * 0.15) * 1.4);
+      pxRect(ctx, x, mh, 1, 38 - mh, '#cbd5e1');
+      pxRect(ctx, x, mh, 1, 2, '#f8fafc');
+      if (Math.cos(x * 0.075 + 0.6) > 0) {
+        pxRect(ctx, x, mh + 2, 1, Math.max(1, 36 - mh), '#93c5fd');
+      }
+    }
+    // Rolling snowy village ground
+    pxRect(ctx, 0, 36, 96, 6, '#dbeafe');
+    pxRect(ctx, 0, 42, 96, 8, '#f1f5f9');
+    pxRect(ctx, 0, 50, 96, 10, '#ffffff');
+    // Soft snowdrift shadows
+    for (let x = 0; x < 96; x++) {
+      const d1 = Math.round(43 + Math.sin(x * 0.1) * 1.5);
+      pxRect(ctx, x, d1, 1, 1, '#bfdbfe');
+      const d2 = Math.round(52 + Math.cos(x * 0.09) * 1.5);
+      pxRect(ctx, x, d2, 1, 1, '#e2e8f0');
+    }
+    // Winding snowy village path opening cleanly between the cottages
+    for (let y = 37; y < 60; y++) {
+      const t = (y - 37) / 22;
+      const cx = Math.round(48 + Math.sin((y - 37) * 0.22) * 4);
+      const halfW = Math.round(2 + t * 8);
+      pxRect(ctx, cx - halfW - 1, y, (halfW + 1) * 2, 1, '#93c5fd');
+      pxRect(ctx, cx - halfW, y, halfW * 2, 1, (y % 2 === 0) ? '#cbd5e1' : '#e2e8f0');
+      if (y % 3 === 0) {
+        pxRect(ctx, cx - halfW + 2, y, Math.max(2, halfW - 2), 1, '#94a3b8');
+      }
+    }
+    // Snow-dusted pine trees framing the cottages and snowy path
+    [
+      [4, 21], [10, 24], [37, 22], [53, 23], [83, 21], [90, 24]
+    ].forEach(([tx, ty]) => {
+      pxRect(ctx, tx + 2, ty + 11, 2, 4, '#78350f');
+      // Pine foliage tiers
+      pxRect(ctx, tx + 2, ty, 2, 2, '#064e3b');
+      pxRect(ctx, tx + 1, ty + 2, 4, 3, '#14532d');
+      pxRect(ctx, tx, ty + 5, 6, 3, '#065f46');
+      pxRect(ctx, tx - 1, ty + 8, 8, 3, '#064e3b');
+      // Crisp snow dusting resting on each tier
+      pxRect(ctx, tx + 2, ty, 2, 1, '#ffffff');
+      pxRect(ctx, tx + 1, ty + 2, 4, 1, '#f8fafc');
+      pxRect(ctx, tx, ty + 5, 6, 1, '#e0f2fe');
+      pxRect(ctx, tx - 1, ty + 8, 8, 1, '#f8fafc');
+    });
+    // Left cosy cottage with snowy roof, chimney smoke & glowing windows
+    // Brick chimney & gentle smoke wisps
+    pxRect(ctx, 28, 18, 4, 7, '#991b1b');
+    pxRect(ctx, 28, 18, 4, 1, '#ffffff'); // chimney snow rim
+    pxRect(ctx, 29, 20, 2, 1, '#b91c1c');
+    [[29, 16, '#e2e8f0'], [30, 14, '#cbd5e1'], [29, 12, 'rgba(226, 232, 240, 0.75)'], [31, 10, 'rgba(226, 232, 240, 0.55)'], [30, 8, 'rgba(226, 232, 240, 0.35)']].forEach(([sx, sy, col]) => {
+      pxRect(ctx, sx, sy, 2, 1, col);
+    });
+    // Warm timbered cottage body
+    pxRect(ctx, 15, 29, 19, 12, '#fef3c7');
+    pxRect(ctx, 15, 29, 1, 12, '#78350f');
+    pxRect(ctx, 33, 29, 1, 12, '#78350f');
+    pxRect(ctx, 15, 39, 19, 2, '#94a3b8'); // stone foundation
+    pxRect(ctx, 15, 29, 19, 1, '#78350f');
+    // Pitched snowy gable roof
+    for (let row = 0; row < 9; row++) {
+      const rw = 4 + row * 2;
+      const rx = 24 - Math.floor(rw / 2);
+      pxRect(ctx, rx, 20 + row, rw, 1, row === 8 ? '#7f1d1d' : (row < 3 ? '#ffffff' : '#f1f5f9'));
+      pxRect(ctx, rx, 20 + row, 2, 1, '#ffffff');
+      pxRect(ctx, rx + rw - 2, 20 + row, 2, 1, '#dbeafe');
+    }
+    pxRect(ctx, 14, 28, 21, 1, '#ffffff'); // thick snowy eaves
+    pxRect(ctx, 14, 29, 21, 1, '#bae6fd'); // frosty overhang shadow
+    // Glowing warm attic window
+    pxRect(ctx, 23, 24, 3, 3, '#78350f');
+    pxRect(ctx, 24, 25, 1, 1, '#fef08a');
+    // Cosy wooden front door
+    pxRect(ctx, 23, 34, 4, 7, '#78350f');
+    pxRect(ctx, 24, 35, 2, 6, '#92400e');
+    pxRect(ctx, 26, 37, 1, 1, '#facc15');
+    // Warm glowing yellow windows with subtle glow halo
+    [17, 28].forEach(wx => {
+      pxCircle(ctx, wx + 2, 34, 4, 'rgba(250, 204, 21, 0.22)');
+      pxRect(ctx, wx, 32, 4, 4, '#78350f');
+      pxRect(ctx, wx + 1, 33, 2, 2, '#facc15');
+      pxRect(ctx, wx + 1, 33, 1, 1, '#fef08a');
+      pxRect(ctx, wx, 36, 4, 1, '#ffffff'); // snowy sill
+    });
+    // Right cosy cottage with snowy roof, stone chimney & glowing windows
+    pxRect(ctx, 63, 19, 3, 7, '#64748b');
+    pxRect(ctx, 63, 19, 3, 1, '#ffffff');
+    [[64, 17, '#e2e8f0'], [65, 15, '#cbd5e1'], [64, 13, 'rgba(226, 232, 240, 0.7)'], [66, 11, 'rgba(226, 232, 240, 0.45)']].forEach(([sx, sy, col]) => {
+      pxRect(ctx, sx, sy, 2, 1, col);
+    });
+    // Warm log-cabin walls
+    pxRect(ctx, 61, 30, 17, 11, '#b45309');
+    for (let y = 32; y < 40; y += 2) pxRect(ctx, 61, y, 17, 1, '#92400e');
+    pxRect(ctx, 61, 30, 1, 11, '#78350f');
+    pxRect(ctx, 77, 30, 1, 11, '#78350f');
+    // Snowy pitched roof
+    for (let row = 0; row < 8; row++) {
+      const rw = 4 + row * 2;
+      const rx = 69 - Math.floor(rw / 2);
+      pxRect(ctx, rx, 22 + row, rw, 1, row === 7 ? '#78350f' : '#f8fafc');
+      pxRect(ctx, rx + rw - 2, 22 + row, 2, 1, '#dbeafe');
+    }
+    pxRect(ctx, 60, 29, 19, 1, '#ffffff');
+    pxRect(ctx, 60, 30, 19, 1, '#bae6fd');
+    // Door & glowing windows
+    pxRect(ctx, 68, 35, 3, 6, '#78350f');
+    pxRect(ctx, 70, 38, 1, 1, '#fde047');
+    [63, 72].forEach(wx => {
+      pxCircle(ctx, wx + 2, 35, 4, 'rgba(250, 204, 21, 0.22)');
+      pxRect(ctx, wx, 33, 4, 4, '#5c3a21');
+      pxRect(ctx, wx + 1, 34, 2, 2, '#facc15');
+      pxRect(ctx, wx + 1, 34, 1, 1, '#fef08a');
+      pxRect(ctx, wx, 37, 4, 1, '#ffffff');
+    });
+    // Small cheerful snowman in foreground right (with crisp icy-blue outline & shading)
+    pxRect(ctx, 77, 55, 11, 1, '#93c5fd'); // ground shadow
+    // Crisp icy-blue contour so snowman reads vividly against snow
+    pxCircle(ctx, 82, 51, 4, '#93c5fd');
+    pxCircle(ctx, 82, 47, 3, '#93c5fd');
+    pxCircle(ctx, 82, 43, 3, '#93c5fd');
+    // Shaded right/bottom snowballs + bright sunlit snow fronts
+    pxCircle(ctx, 82, 51, 3, '#dbeafe');
+    pxCircle(ctx, 81, 51, 2, '#ffffff');
+    pxRect(ctx, 81, 49, 2, 4, '#ffffff');
+    pxCircle(ctx, 82, 47, 2, '#dbeafe');
+    pxRect(ctx, 80, 46, 3, 2, '#ffffff');
+    pxCircle(ctx, 82, 43, 2, '#dbeafe');
+    pxRect(ctx, 80, 42, 3, 2, '#ffffff');
+    // Stick arms
+    pxRect(ctx, 76, 46, 4, 1, '#78350f');
+    pxRect(ctx, 76, 45, 1, 1, '#78350f');
+    pxRect(ctx, 85, 46, 4, 1, '#78350f');
+    pxRect(ctx, 88, 45, 1, 1, '#78350f');
+    // Red scarf
+    pxRect(ctx, 80, 45, 5, 1, '#ef4444');
+    pxRect(ctx, 84, 46, 1, 2, '#dc2626');
+    // Coal eyes, buttons & orange carrot nose
+    pxRect(ctx, 81, 42, 1, 1, '#0f172a');
+    pxRect(ctx, 83, 42, 1, 1, '#0f172a');
+    pxRect(ctx, 82, 43, 3, 1, '#f97316'); // carrot nose
+    pxRect(ctx, 82, 47, 1, 1, '#0f172a');
+    pxRect(ctx, 82, 50, 1, 1, '#0f172a');
+    // Tiny black top hat
+    pxRect(ctx, 79, 40, 7, 1, '#1e293b');
+    pxRect(ctx, 80, 37, 5, 3, '#1e293b');
+    pxRect(ctx, 80, 39, 5, 1, '#ef4444'); // red hat ribbon
+    // Gentle falling pixel snowflakes across sky and village
+    const flakes = [
+      [5, 4], [19, 11], [31, 6], [42, 15], [56, 8], [71, 5], [86, 12], [93, 4],
+      [9, 18], [24, 17], [36, 12], [49, 19], [60, 14], [78, 17], [89, 19],
+      [3, 31], [14, 26], [39, 32], [51, 30], [58, 26], [79, 31], [94, 33],
+      [8, 44], [21, 47], [34, 45], [56, 46], [69, 49], [91, 44], [13, 55], [64, 56]
+    ];
+    flakes.forEach(([fx, fy], i) => {
+      pxRect(ctx, fx, fy, 1, 1, i % 3 === 0 ? '#e0f2fe' : '#ffffff');
+    });
+    // Three slightly larger delicate plus-shaped snowflakes high in sky
+    [[22, 7], [58, 10], [82, 9]].forEach(([fx, fy]) => {
+      pxRect(ctx, fx, fy, 1, 1, '#ffffff');
+      pxRect(ctx, fx - 1, fy, 1, 1, 'rgba(255, 255, 255, 0.55)');
+      pxRect(ctx, fx + 1, fy, 1, 1, 'rgba(255, 255, 255, 0.55)');
+      pxRect(ctx, fx, fy - 1, 1, 1, 'rgba(255, 255, 255, 0.55)');
+      pxRect(ctx, fx, fy + 1, 1, 1, 'rgba(255, 255, 255, 0.55)');
+    });
+  } else if (sceneId === 'scene-chemicalplant') {
+    // 🧪 Sonic Chemical Plant Zone — nighttime industrial skyline, metallic girders, checkered platforms, hazard stripes, pipes & glowing pink liquid
+    // Deep Sonic 2 indigo/purple night sky
+    pxRect(ctx, 0, 0, 96, 10, '#09091f');
+    pxRect(ctx, 0, 10, 96, 11, '#141038');
+    pxRect(ctx, 0, 21, 96, 13, '#1f1754');
+    pxRect(ctx, 0, 34, 96, 15, '#2c1d6b');
+    // Distant night stars
+    [[7, 4], [18, 7], [33, 3], [48, 6], [62, 4], [79, 7], [91, 3], [27, 9]].forEach(([sx, sy]) => {
+      pxRect(ctx, sx, sy, 1, 1, '#c7d2fe');
+    });
+    // Dark-blue & purple industrial skyscrapers skyline
+    const towers = [
+      { x: 1, y: 14, w: 12, body: '#1e1b4b', shade: '#131130', win: '#38bdf8', spire: true },
+      { x: 14, y: 8, w: 13, body: '#2e1065', shade: '#1b093d', win: '#facc15', spire: false },
+      { x: 28, y: 17, w: 11, body: '#172554', shade: '#0f172a', win: '#f472b6', spire: true },
+      { x: 40, y: 11, w: 14, body: '#312e81', shade: '#1e1b4b', win: '#38bdf8', spire: false },
+      { x: 56, y: 7, w: 13, body: '#1e3a8a', shade: '#172554', win: '#facc15', spire: true },
+      { x: 70, y: 13, w: 12, body: '#2e1065', shade: '#1a0a38', win: '#38bdf8', spire: false },
+      { x: 83, y: 16, w: 13, body: '#1e1b4b', shade: '#0f172a', win: '#f472b6', spire: false }
+    ];
+    towers.forEach(t => {
+      if (t.spire) {
+        const sx = t.x + Math.floor(t.w / 2);
+        pxRect(ctx, sx, t.y - 4, 1, 4, '#64748b');
+        pxRect(ctx, sx, t.y - 5, 1, 1, '#ec4899'); // red/pink aircraft beacon
+      }
+      pxRect(ctx, t.x, t.y, t.w, 49 - t.y, t.body);
+      pxRect(ctx, t.x + t.w - 2, t.y, 2, 49 - t.y, t.shade);
+      pxRect(ctx, t.x, t.y, t.w, 1, '#4f46e5'); // roof edge glint
+      // Lit skyscraper window grids
+      for (let wy = t.y + 3; wy < 42; wy += 4) {
+        for (let wx = t.x + 2; wx < t.x + t.w - 3; wx += 3) {
+          if (((wx + wy) % 5) !== 0) {
+            pxRect(ctx, wx, wy, 2, 2, t.win);
+          }
+        }
+      }
+    });
+    // Horizontal mid-background metallic industrial pipe with flanged joints
+    pxRect(ctx, 0, 27, 96, 5, '#334155');
+    pxRect(ctx, 0, 27, 96, 1, '#94a3b8');
+    pxRect(ctx, 0, 28, 96, 1, '#cbd5e1');
+    pxRect(ctx, 0, 31, 96, 1, '#0f172a');
+    for (let x = 10; x < 96; x += 14) {
+      pxRect(ctx, x, 26, 3, 7, '#475569');
+      pxRect(ctx, x, 26, 1, 7, '#cbd5e1');
+      pxRect(ctx, x + 2, 26, 1, 7, '#1e293b');
+    }
+    // Twin vertical industrial chemical pipes on far-left & far-right with glowing magenta tubes
+    [4, 87].forEach(px => {
+      pxRect(ctx, px, 0, 5, 49, '#334155');
+      pxRect(ctx, px + 1, 0, 1, 49, '#94a3b8');
+      pxRect(ctx, px + 4, 0, 1, 49, '#0f172a');
+      // Glowing magenta glass chemical sight-tube segment
+      pxRect(ctx, px + 1, 10, 3, 10, '#ec4899');
+      pxRect(ctx, px + 1, 11, 1, 8, '#fbcfe8');
+      pxRect(ctx, px + 2, 13, 1, 1, '#ffffff');
+      pxRect(ctx, px + 2, 17, 1, 1, '#ffffff');
+      // Pipe flanged collars
+      [9, 20, 33].forEach(cy => {
+        pxRect(ctx, px - 1, cy, 7, 2, '#64748b');
+        pxRect(ctx, px - 1, cy, 7, 1, '#cbd5e1');
+      });
+    });
+    // Neon pink ambient glow in the chemical chasm behind the solid platforms
+    pxRect(ctx, 52, 43, 17, 7, 'rgba(236, 72, 153, 0.24)');
+    // Elevated upper-left metallic girder catwalk with hazard stripes
+    pxRect(ctx, 0, 18, 30, 6, '#334155');
+    pxRect(ctx, 0, 18, 30, 1, '#cbd5e1');
+    for (let x = 0; x < 30; x++) {
+      pxRect(ctx, x, 19, 1, 1, ((x >> 1) & 1) ? '#facc15' : '#0f172a');
+      pxRect(ctx, x, 20, 1, 1, (((x + 1) >> 1) & 1) ? '#facc15' : '#0f172a');
+    }
+    for (let x = 2; x < 28; x += 6) {
+      pxRect(ctx, x, 21, 1, 3, '#64748b');
+      pxRect(ctx, x + 2, 22, 2, 1, '#94a3b8');
+      pxRect(ctx, x + 4, 21, 1, 3, '#1e293b');
+    }
+    // Vertical steel girder pillars supporting the lower platforms
+    [11, 44, 75].forEach(gx => {
+      pxRect(ctx, gx, 43, 5, 8, '#334155');
+      pxRect(ctx, gx, 43, 1, 8, '#94a3b8');
+      pxRect(ctx, gx + 4, 43, 1, 8, '#0f172a');
+      for (let gy = 44; gy < 50; gy += 2) {
+        pxRect(ctx, gx + 1 + ((gy >> 1) & 1), gy, 2, 1, '#64748b');
+      }
+    });
+    // Helper to draw Sonic 2 Chemical Plant checkered metallic platform with yellow-black hazard stripes
+    const drawChemPlatform = (px, py, pw, ph) => {
+      // Metallic top deck
+      pxRect(ctx, px, py, pw, 1, '#e2e8f0');
+      pxRect(ctx, px, py + 1, pw, 1, '#64748b');
+      // Yellow-and-black diagonal hazard stripe fascia
+      for (let x = 0; x < pw; x++) {
+        pxRect(ctx, px + x, py + 2, 1, 1, (((x) >> 1) & 1) ? '#facc15' : '#0f172a');
+        pxRect(ctx, px + x, py + 3, 1, 1, (((x + 1) >> 1) & 1) ? '#facc15' : '#0f172a');
+      }
+      // Metallic blue-grey checkered blocks below hazard stripe
+      for (let y = py + 4; y < py + ph; y += 4) {
+        const bh = Math.min(4, py + ph - y);
+        for (let x = px; x < px + pw; x += 4) {
+          const bw = Math.min(4, px + pw - x);
+          const alt = ((((x - px) >> 2) + ((y - py) >> 2)) & 1);
+          pxRect(ctx, x, y, bw, bh, alt ? '#1d4ed8' : '#475569');
+          pxRect(ctx, x, y, bw, 1, alt ? '#60a5fa' : '#94a3b8');
+          pxRect(ctx, x, y + bh - 1, bw, 1, '#0f172a');
+        }
+      }
+    };
+    drawChemPlatform(0, 38, 53, 11);   // Left-center main platform
+    drawChemPlatform(68, 35, 28, 14);  // Right raised platform
+    // Classic golden Sonic rings floating cleanly above the left platform
+    [[26, 33], [33, 33], [40, 33]].forEach(([rx, ry]) => {
+      pxRect(ctx, rx, ry, 4, 4, '#facc15');
+      pxRect(ctx, rx + 1, ry, 2, 1, '#fef08a');
+      pxRect(ctx, rx + 1, ry + 1, 2, 2, '#1f1754');
+    });
+    // Glowing bright-pink / magenta bubbling chemical liquid ("Mega Mack") along the bottom
+    pxRect(ctx, 0, 50, 96, 4, '#ec4899');
+    pxRect(ctx, 0, 54, 96, 3, '#db2777');
+    pxRect(ctx, 0, 57, 96, 3, '#be185d');
+    // Undulating neon pink chemical surface
+    for (let x = 0; x < 96; x++) {
+      const wave = Math.round(Math.sin(x * 0.25) * 1);
+      pxRect(ctx, x, 49 + wave, 1, 2, '#f472b6');
+      pxRect(ctx, x, 49 + wave, 1, 1, (x % 3 === 0) ? '#ffffff' : '#fbcfe8');
+    }
+    // Glowing magenta chemical currents
+    [[6, 53, 14], [28, 55, 16], [52, 53, 17], [74, 56, 15], [16, 58, 13], [60, 58, 16]].forEach(([lx, ly, lw]) => {
+      pxRect(ctx, lx, ly, lw, 2, '#f472b6');
+      pxRect(ctx, lx + 2, ly, Math.max(2, lw - 5), 1, '#fbcfe8');
+    });
+    // Bubbling pink domes & floating chemical droplets
+    [[10, 49], [25, 50], [41, 49], [57, 49], [64, 50], [80, 49], [91, 50]].forEach(([bx, by], i) => {
+      pxCircle(ctx, bx, by, 2, '#ec4899');
+      pxRect(ctx, bx - 1, by - 1, 2, 1, '#fbcfe8');
+      pxRect(ctx, bx - 1, by - 1, 1, 1, '#ffffff');
+      if (i % 2 === 0) {
+        pxRect(ctx, bx + 1, by - 4, 1, 1, '#f472b6');
+        pxRect(ctx, bx, by - 6, 1, 1, '#fbcfe8');
+      }
+    });
+  } else if (sceneId === 'scene-livingroom') {
+    // 🛋️ Living Room — cosy warm patterned wall, framed picture, daytime window, plant, sofa, bookshelf, lamp & wooden floor with colourful rug
+    // Ceiling crown moulding with subtle depth trim
+    pxRect(ctx, 0, 0, 96, 2, '#ffffff');
+    pxRect(ctx, 0, 2, 96, 1, '#e2e8f0');
+    pxRect(ctx, 0, 3, 96, 1, '#fcd34d');
+    // Warm cosy wallpaper with subtle vertical stripes & soft diamond motif
+    pxRect(ctx, 0, 4, 96, 32, '#fef3c7');
+    for (let x = 3; x < 96; x += 6) {
+      pxRect(ctx, x, 4, 2, 32, '#fde68a');
+    }
+    for (let y = 7; y < 34; y += 8) {
+      const off = (y % 16 === 7) ? 0 : 6;
+      for (let x = off + 4; x < 95; x += 12) {
+        pxRect(ctx, x, y, 1, 1, '#fcd34d');
+      }
+    }
+    // Crisp white wooden baseboard
+    pxRect(ctx, 0, 36, 96, 1, '#cbd5e1');
+    pxRect(ctx, 0, 37, 96, 2, '#ffffff');
+    // Daytime window on left-center showing sunny sky & green trees
+    pxRect(ctx, 10, 5, 27, 1, '#78350f'); // wooden curtain rod
+    pxRect(ctx, 12, 6, 23, 20, '#ffffff'); // window outer frame
+    pxRect(ctx, 14, 8, 19, 16, '#38bdf8'); // daytime sky top
+    pxRect(ctx, 14, 13, 19, 6, '#7dd3fc'); // daytime sky mid
+    pxRect(ctx, 14, 19, 19, 5, '#bae6fd'); // daytime sky low
+    // Tiny fluffy cloud & sunny treetops outside window
+    pxRect(ctx, 16, 10, 6, 2, '#ffffff');
+    pxRect(ctx, 17, 9, 4, 1, '#ffffff');
+    pxCircle(ctx, 29, 10, 2, '#fde047'); // sun peeking outside
+    pxCircle(ctx, 17, 23, 3, '#22c55e');
+    pxCircle(ctx, 24, 24, 3, '#4ade80');
+    pxCircle(ctx, 30, 23, 3, '#16a34a');
+    // White window cross-mullions & windowsill
+    pxRect(ctx, 23, 8, 1, 16, '#ffffff');
+    pxRect(ctx, 14, 15, 19, 2, '#ffffff');
+    pxRect(ctx, 11, 25, 25, 2, '#f8fafc');
+    pxRect(ctx, 11, 27, 25, 1, '#cbd5e1');
+    // Warm coral side curtains framing the window
+    [11, 32].forEach(cx => {
+      pxRect(ctx, cx, 6, 4, 21, '#fb7185');
+      pxRect(ctx, cx + 1, 6, 1, 21, '#fda4af');
+      pxRect(ctx, cx + 3, 6, 1, 21, '#e11d48');
+    });
+    // Framed landscape picture centered above the sofa
+    pxRect(ctx, 46, 7, 16, 11, '#92400e');
+    pxRect(ctx, 47, 8, 14, 9, '#d97706');
+    pxRect(ctx, 48, 9, 12, 7, '#fffbeb'); // cream mat
+    pxRect(ctx, 49, 10, 10, 5, '#7dd3fc'); // mini painting sky
+    pxRect(ctx, 56, 11, 2, 2, '#fde047');  // mini sun
+    pxRect(ctx, 49, 13, 10, 2, '#22c55e'); // mini green hill
+    pxRect(ctx, 51, 12, 3, 2, '#4ade80');
+    // Warm honey-oak wooden floor (plenty of open space for stickers!)
+    pxRect(ctx, 0, 39, 96, 21, '#c27828');
+    for (let y = 39; y < 60; y += 3) {
+      pxRect(ctx, 0, y, 96, 1, '#92400e');
+      pxRect(ctx, 0, y + 1, 96, 1, (y % 6 === 0) ? '#d97706' : '#c27828');
+      const off = (y % 6 === 0) ? 4 : 11;
+      for (let x = off; x < 96; x += 14) {
+        pxRect(ctx, x, y, 1, 3, '#92400e');
+      }
+    }
+    // Potted leafy houseplant on far left
+    pxRect(ctx, 3, 34, 7, 2, '#fb923c'); // terracotta rim
+    pxRect(ctx, 4, 36, 5, 5, '#ea580c'); // terracotta pot
+    pxRect(ctx, 8, 36, 1, 5, '#c2410c'); // pot shade
+    pxRect(ctx, 4, 41, 5, 1, '#78350f'); // floor shadow
+    // Layered lush green leaves
+    pxRect(ctx, 6, 27, 1, 7, '#15803d');
+    pxCircle(ctx, 4, 30, 2, '#16a34a');
+    pxCircle(ctx, 8, 30, 2, '#15803d');
+    pxCircle(ctx, 6, 27, 2, '#22c55e');
+    pxRect(ctx, 5, 25, 2, 2, '#4ade80');
+    pxRect(ctx, 2, 28, 2, 2, '#4ade80');
+    pxRect(ctx, 9, 28, 2, 2, '#22c55e');
+    // Comfy plush teal sofa (centered-right with open seating area)
+    pxRect(ctx, 40, 41, 28, 1, '#78350f'); // floor shadow
+    pxRect(ctx, 41, 40, 2, 2, '#78350f');  // left wooden leg
+    pxRect(ctx, 65, 40, 2, 2, '#78350f');  // right wooden leg
+    // Sofa backrest
+    pxRect(ctx, 41, 26, 26, 10, '#0d9488');
+    pxRect(ctx, 42, 26, 24, 2, '#14b8a6');
+    pxRect(ctx, 54, 27, 1, 8, '#0f766e'); // center cushion crease
+    // Sofa seat & base
+    pxRect(ctx, 41, 34, 26, 6, '#0f766e');
+    pxRect(ctx, 42, 34, 11, 4, '#14b8a6'); // left seat cushion
+    pxRect(ctx, 55, 34, 11, 4, '#14b8a6'); // right seat cushion
+    pxRect(ctx, 42, 34, 11, 1, '#2dd4bf'); // cushion top highlight
+    pxRect(ctx, 55, 34, 11, 1, '#2dd4bf');
+    // Rounded armrests
+    pxRect(ctx, 39, 30, 4, 10, '#0f766e');
+    pxRect(ctx, 39, 30, 3, 2, '#2dd4bf');
+    pxRect(ctx, 65, 30, 4, 10, '#0f766e');
+    pxRect(ctx, 66, 30, 3, 2, '#2dd4bf');
+    // Cheerful accent throw pillows
+    pxRect(ctx, 43, 30, 4, 4, '#facc15');
+    pxRect(ctx, 44, 30, 2, 2, '#fef08a');
+    pxRect(ctx, 61, 30, 4, 4, '#fb7185');
+    pxRect(ctx, 62, 30, 2, 2, '#fda4af');
+    // Warm glowing floor lamp next to sofa
+    pxCircle(ctx, 75, 20, 9, 'rgba(254, 240, 138, 0.25)');
+    pxRect(ctx, 75, 22, 1, 18, '#92400e'); // slender brass/wood pole
+    pxRect(ctx, 73, 40, 5, 1, '#78350f');  // lamp base
+    pxRect(ctx, 73, 16, 5, 1, '#f59e0b');  // lampshade top
+    pxRect(ctx, 72, 17, 7, 5, '#fde047');  // warm glowing shade
+    pxRect(ctx, 73, 18, 5, 3, '#fef08a');  // inner glow
+    pxRect(ctx, 72, 22, 7, 1, '#f59e0b');  // shade rim
+    pxRect(ctx, 74, 22, 3, 1, '#ffffff');  // warm bulb glint
+    // Compact wooden bookshelf on far right
+    pxRect(ctx, 82, 14, 12, 27, '#92400e');
+    pxRect(ctx, 82, 14, 12, 1, '#d97706');
+    const shelfColors = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#fb7185', '#06b6d4'];
+    for (let row = 0; row < 4; row++) {
+      const sy = 16 + row * 6;
+      pxRect(ctx, 83, sy, 10, 4, '#5c3a21');
+      for (let b = 0; b < 5; b++) {
+        const col = shelfColors[(row * 3 + b * 2) % shelfColors.length];
+        const bh = (b + row) % 3 === 0 ? 3 : 4;
+        pxRect(ctx, 83 + b * 2, sy + (4 - bh), 2, bh, col);
+        pxRect(ctx, 83 + b * 2, sy + (4 - bh) + 1, 1, 1, 'rgba(255,255,255,0.35)');
+      }
+      pxRect(ctx, 83, sy + 4, 10, 2, '#b45309');
+    }
+    // Cute potted succulent with terracotta pot on top of bookshelf
+    pxRect(ctx, 86, 11, 5, 1, '#fb923c');
+    pxRect(ctx, 87, 12, 3, 2, '#ea580c');
+    pxRect(ctx, 87, 9, 3, 2, '#16a34a');
+    pxRect(ctx, 86, 10, 5, 1, '#22c55e');
+    pxRect(ctx, 88, 8, 1, 2, '#4ade80');
+    // Colourful woven rug in foreground (ample clear room for characters & pets!)
+    pxRect(ctx, 18, 46, 58, 11, '#dc2626'); // vibrant crimson border
+    pxRect(ctx, 20, 47, 54, 9, '#facc15');  // sunny yellow inner frame
+    pxRect(ctx, 22, 48, 50, 7, '#06b6d4');  // bright turquoise band
+    pxRect(ctx, 25, 49, 44, 5, '#fef3c7');  // warm cream center
+    // Geometric diamond motifs across center of rug
+    for (let rx = 29; rx <= 65; rx += 9) {
+      pxRect(ctx, rx, 50, 3, 3, '#4f46e5');
+      pxRect(ctx, rx + 1, 51, 1, 1, '#fb7185');
+    }
+    // Soft cream rug fringe tassels on left & right edges
+    for (let ty = 46; ty <= 56; ty += 2) {
+      pxRect(ctx, 16, ty, 2, 1, '#fef3c7');
+      pxRect(ctx, 76, ty, 2, 1, '#fef3c7');
+    }
+  } else if (sceneId === 'scene-opensea') {
+    // 🌊 Open Sea — wide sunny sky, fluffy clouds, distant seagulls, clear horizon, rolling ocean waves with seafoam & deep foreground water
+    // Wide sunny nautical sky gradient
+    pxRect(ctx, 0, 0, 96, 7, '#0ea5e9');
+    pxRect(ctx, 0, 7, 96, 6, '#38bdf8');
+    pxRect(ctx, 0, 13, 96, 6, '#7dd3fc');
+    pxRect(ctx, 0, 19, 96, 7, '#bae6fd');
+    // Bright ocean sun top-right with warm glow
+    pxCircle(ctx, 80, 8, 8, 'rgba(254, 240, 138, 0.25)');
+    pxCircle(ctx, 80, 8, 5, '#fde047');
+    pxCircle(ctx, 80, 8, 3, '#fef9c3');
+    // Fluffy pixel clouds
+    pxCloud(ctx, 7, 5, 1, '#ffffff', '#e0f2fe');
+    pxRect(ctx, 12, 4, 6, 2, '#ffffff'); // extra fluff top
+    pxCloud(ctx, 39, 4, 1, '#ffffff', '#e0f2fe');
+    pxCloud(ctx, 59, 14, 1, '#f8fafc', '#e0f2fe');
+    // Tiny distant seagulls gliding cleanly in open blue sky
+    [[24, 14], [31, 10], [54, 8], [64, 6]].forEach(([gx, gy]) => {
+      pxRect(ctx, gx, gy, 1, 1, '#ffffff');
+      pxRect(ctx, gx + 1, gy, 1, 1, '#e2e8f0');
+      pxRect(ctx, gx + 2, gy + 1, 1, 1, '#475569'); // crisp body dip
+      pxRect(ctx, gx + 3, gy, 1, 1, '#e2e8f0');
+      pxRect(ctx, gx + 4, gy, 1, 1, '#ffffff');
+    });
+    // Clear crisp horizon line & distant sun-glinting sea (extends past wave 1 troughs)
+    pxRect(ctx, 0, 26, 96, 12, '#0284c7');
+    pxRect(ctx, 0, 26, 96, 1, '#0369a1'); // crisp horizon line
+    // Warm sunlight shimmer dancing across the distant water
+    [[75, 27, 11], [73, 29, 14], [76, 31, 9], [78, 33, 6]].forEach(([sx, sy, sw]) => {
+      pxRect(ctx, sx, sy, sw, 1, '#fef9c3');
+    });
+    for (let x = 3; x < 70; x += 11) {
+      pxRect(ctx, x, 28, 5, 1, '#38bdf8');
+    }
+    // Rich layered rolling ocean wave band 1 (y ~ 31..37)
+    for (let x = 0; x < 96; x++) {
+      const w1 = Math.round(32 + Math.sin(x * 0.22) * 1.4);
+      pxRect(ctx, x, w1, 1, 60 - w1, '#0369a1');
+      pxRect(ctx, x, w1, 1, 2, '#0ea5e9');
+      if (Math.sin(x * 0.22) < -0.35) {
+        pxRect(ctx, x, w1, 1, 1, (x % 2 === 0) ? '#ffffff' : '#e0f2fe');
+      }
+    }
+    // Rolling ocean wave band 2 with bright white seafoam crests (y ~ 37..44)
+    for (let x = 0; x < 96; x++) {
+      const w2 = Math.round(38 + Math.sin(x * 0.16 + 1.5) * 1.8);
+      pxRect(ctx, x, w2, 1, 60 - w2, '#075985');
+      pxRect(ctx, x, w2, 1, 2, '#0284c7');
+      pxRect(ctx, x, w2, 1, 1, '#38bdf8');
+      if (Math.sin(x * 0.16 + 1.5) < -0.25) {
+        pxRect(ctx, x, w2, 1, 1, '#ffffff');
+        pxRect(ctx, x, w2 + 1, 1, 1, '#bae6fd');
+      }
+    }
+    // Foreground deep-blue ocean water (ideal for boats above & fish/sharks/crabs/submarines below!)
+    for (let x = 0; x < 96; x++) {
+      const w3 = Math.round(45 + Math.sin(x * 0.14 + 3.1) * 1.4);
+      pxRect(ctx, x, w3, 1, 60 - w3, '#0c4a6e');
+      if (Math.sin(x * 0.14 + 3.1) < -0.3) {
+        pxRect(ctx, x, w3, 1, 1, '#bae6fd');
+      }
+      const w4 = Math.round(52 + Math.sin(x * 0.11 + 0.7) * 1.2);
+      pxRect(ctx, x, w4, 1, 60 - w4, '#082f49');
+    }
+    // Deep abyssal bottom accent
+    pxRect(ctx, 0, 56, 96, 4, '#062038');
+    // Subtle sunlit ocean swells & underwater current highlights
+    [
+      [10, 41, 7, '#38bdf8'], [34, 42, 8, '#38bdf8'], [64, 41, 7, '#bae6fd'], [84, 42, 6, '#38bdf8'],
+      [16, 48, 9, '#0369a1'], [48, 49, 10, '#0369a1'], [76, 48, 8, '#0369a1'],
+      [8, 55, 11, '#0c4a6e'], [38, 56, 12, '#0c4a6e'], [70, 55, 11, '#0c4a6e']
+    ].forEach(([cx, cy, cw, col]) => {
+      pxRect(ctx, cx, cy, cw, 1, col);
+    });
+    // Tiny subtle rising sea bubbles near left & right deep edges
+    [[7, 51], [9, 48], [86, 53], [88, 50], [87, 47]].forEach(([bx, by]) => {
+      pxRect(ctx, bx, by, 1, 1, 'rgba(186, 230, 253, 0.7)');
+    });
   }
 
   sceneBgCache.set(sceneId, c);
