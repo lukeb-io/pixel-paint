@@ -1865,31 +1865,45 @@ function updateSceneDockUI() {
   }
 }
 
-function resizeSceneCanvas() {
-  if (!activeScene) return;
+function syncSceneCanvasSize() {
+  if (!activeScene) return null;
   const stage = $('sceneStage');
+  if (!stage) return null;
   const rect = stage.getBoundingClientRect();
-  if (rect.width < 20 || rect.height < 20) return;
+  if (rect.width < 20 || rect.height < 20) return null;
 
-  const availW = Math.max(120, rect.width - 20);
-  const availH = Math.max(80, rect.height - 20);
+  const availW = Math.max(1, rect.width - 20);
+  const availH = Math.max(1, rect.height - 20);
   const scale = Math.min(availW / SCENE_W, availH / SCENE_H);
-  const cssW = Math.max(1, Math.floor(SCENE_W * scale));
-  const cssH = Math.max(1, Math.floor(SCENE_H * scale));
+  const cssW = Math.max(1, Math.round(SCENE_W * scale));
+  const cssH = Math.max(1, Math.round(SCENE_H * scale));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.max(1, Math.round(cssW * dpr));
+  const targetH = Math.max(1, Math.round(cssH * dpr));
 
   sceneMetrics.scale = cssW / SCENE_W;
   sceneMetrics.canvasW = cssW;
   sceneMetrics.canvasH = cssH;
 
   const canvas = $('sceneCanvas');
-  canvas.style.width = `${cssW}px`;
-  canvas.style.height = `${cssH}px`;
-  canvas.width = Math.floor(cssW * dpr);
-  canvas.height = Math.floor(cssH * dpr);
+  const cssWStr = `${cssW}px`;
+  const cssHStr = `${cssH}px`;
+  if (canvas.style.width !== cssWStr) canvas.style.width = cssWStr;
+  if (canvas.style.height !== cssHStr) canvas.style.height = cssHStr;
+
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  return { canvas, ctx, dpr, scale: sceneMetrics.scale, canvasW: cssW, canvasH: cssH };
+}
+
+function resizeSceneCanvas() {
+  syncSceneCanvasSize();
 }
 
 function scheduleSceneRender() {
@@ -1902,13 +1916,15 @@ function scheduleSceneRender() {
 
 function renderSceneCanvas() {
   if (!activeScene) return;
-  const canvas = $('sceneCanvas');
-  const ctx = canvas.getContext('2d');
-  const { scale, canvasW, canvasH } = sceneMetrics;
+  const sync = syncSceneCanvasSize();
+  if (!sync) return;
+  const { canvas, ctx, dpr, scale, canvasW, canvasH } = sync;
   if (canvasW < 10 || canvasH < 10) return;
 
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, canvasW, canvasH);
   ctx.drawImage(getSceneBackgroundCanvas(activeScene.sceneId), 0, 0, canvasW, canvasH);
 
   activeScene.stickers.forEach(st => {
@@ -2013,7 +2029,9 @@ function setupSceneCanvasEvents() {
       }
     }
 
+    syncSceneCanvasSize();
     const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0 || sceneMetrics.scale <= 0) return;
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     const sx = px / sceneMetrics.scale;
@@ -2303,15 +2321,32 @@ function renderCutoutCanvas() {
   const rect = stage.getBoundingClientRect();
   if (rect.width < 20 || rect.height < 20) return;
 
-  const availW = Math.max(100, rect.width - 28);
-  const availH = Math.max(100, rect.height - 28);
+  const availW = Math.max(1, rect.width - 28);
+  const availH = Math.max(1, rect.height - 28);
   const cell = Math.max(4, Math.floor(Math.min(availW / item.width, availH / item.height)));
   cutoutState.cellSize = cell;
 
+  const cssW = item.width * cell;
+  const cssH = item.height * cell;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.max(1, Math.round(cssW * dpr));
+  const targetH = Math.max(1, Math.round(cssH * dpr));
+
   const canvas = $('cutoutCanvas');
-  canvas.width = item.width * cell;
-  canvas.height = item.height * cell;
+  const cssWStr = `${cssW}px`;
+  const cssHStr = `${cssH}px`;
+  if (canvas.style.width !== cssWStr) canvas.style.width = cssWStr;
+  if (canvas.style.height !== cssHStr) canvas.style.height = cssHStr;
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
   const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   const mask = cutoutState.mask;
 
   for (let y = 0; y < item.height; y++) {
@@ -2341,11 +2376,11 @@ function renderCutoutCanvas() {
     ctx.beginPath();
     for (let x = 0; x <= item.width; x++) {
       ctx.moveTo(x * cell + 0.5, 0);
-      ctx.lineTo(x * cell + 0.5, canvas.height);
+      ctx.lineTo(x * cell + 0.5, cssH);
     }
     for (let y = 0; y <= item.height; y++) {
       ctx.moveTo(0, y * cell + 0.5);
-      ctx.lineTo(canvas.width, y * cell + 0.5);
+      ctx.lineTo(cssW, y * cell + 0.5);
     }
     ctx.stroke();
   }
@@ -2456,6 +2491,7 @@ function applyCutoutAtPointer(clientX, clientY, isFirstTap) {
   if (!item) return;
   const canvas = $('cutoutCanvas');
   const rect = canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
   const gx = Math.floor(((clientX - rect.left) / rect.width) * item.width);
   const gy = Math.floor(((clientY - rect.top) / rect.height) * item.height);
   if (gx < 0 || gy < 0 || gx >= item.width || gy >= item.height) return;

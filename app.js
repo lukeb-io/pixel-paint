@@ -531,10 +531,9 @@ function showSceneStudioView() {
   $('paintView').classList.add('hidden');
   $('scenePickerView').classList.add('hidden');
   $('sceneStudioView').classList.remove('hidden');
-  requestAnimationFrame(() => {
-    resizeSceneCanvas();
-    renderSceneCanvas();
-  });
+  resizeSceneCanvas();
+  renderSceneCanvas();
+  scheduleCanvasResizeSync(true);
 }
 
 function openDeleteModal(id, name, type = 'picture') {
@@ -558,7 +557,7 @@ const FREESTYLE_PRESETS = [
 ];
 
 let currentSession = null;
-const viewState = { scale: 20, offsetX: 0, offsetY: 0, minScale: 6, maxScale: 96 };
+const viewState = { scale: 20, offsetX: 0, offsetY: 0, minScale: 6, maxScale: 96, stageW: 0, stageH: 0 };
 let hintCell = null;
 let hintTimer = null;
 let saveDebounceTimer = null;
@@ -648,11 +647,18 @@ function startPaintingSession(item, savedEntry, preserveReturnView = false) {
   $('completeModal').classList.add('hidden');
   $('repaintModal').classList.add('hidden');
   showPaintView();
+  viewState.stageW = 0;
+  viewState.stageH = 0;
   resizePaintCanvas();
   fitCanvasToScreen();
   renderPalette();
   updateProgressUI();
   renderPaintCanvas();
+  if (viewState.stageW === 0) {
+    requestAnimationFrame(() => {
+      if (currentSession && viewState.stageW === 0) fitCanvasToScreen();
+    });
+  }
 }
 
 function startRepaintCopy(sourceItem, fromPaintView = false) {
@@ -715,28 +721,110 @@ function toggleFreestyleMode(forceState) {
   renderPaintCanvas();
 }
 
-function resizePaintCanvas() {
+function clampPaintViewOffsets(stageW, stageH) {
+  if (!currentSession || stageW < 10 || stageH < 10) return;
+  const artW = currentSession.width * viewState.scale;
+  const artH = currentSession.height * viewState.scale;
+
+  if (artW <= stageW) {
+    const marginX = Math.min(16, (stageW - artW) / 2);
+    const minX = marginX;
+    const maxX = stageW - artW - marginX;
+    viewState.offsetX = Math.max(minX, Math.min(maxX, viewState.offsetX));
+  } else {
+    const minX = stageW * 0.5 - artW;
+    const maxX = stageW * 0.5;
+    viewState.offsetX = Math.max(minX, Math.min(maxX, viewState.offsetX));
+  }
+
+  if (artH <= stageH) {
+    const marginY = Math.min(16, (stageH - artH) / 2);
+    const minY = marginY;
+    const maxY = stageH - artH - marginY;
+    viewState.offsetY = Math.max(minY, Math.min(maxY, viewState.offsetY));
+  } else {
+    const minY = stageH * 0.5 - artH;
+    const maxY = stageH * 0.5;
+    viewState.offsetY = Math.max(minY, Math.min(maxY, viewState.offsetY));
+  }
+}
+
+function recenterPaintViewForStage(newW, newH, oldW, oldH) {
+  if (!currentSession || newW < 10 || newH < 10 || oldW < 10 || oldH < 10) return;
+  const pad = 20;
+  const availW = Math.max(100, newW - pad * 2);
+  const availH = Math.max(100, newH - pad * 2);
+  const fitScale = Math.min(availW / currentSession.width, availH / currentSession.height);
+  viewState.minScale = Math.max(4, fitScale * 0.55);
+  viewState.maxScale = Math.max(64, fitScale * 6);
+
+  // Keep the artwork's current viewport center smoothly re-centered on stage resize
+  const prevCenterX = oldW / 2;
+  const prevCenterY = oldH / 2;
+  const newCenterX = newW / 2;
+  const newCenterY = newH / 2;
+
+  const clampedScale = Math.max(viewState.minScale, Math.min(viewState.maxScale, viewState.scale));
+  const ratio = viewState.scale > 0 ? clampedScale / viewState.scale : 1;
+  viewState.offsetX = newCenterX - (prevCenterX - viewState.offsetX) * ratio;
+  viewState.offsetY = newCenterY - (prevCenterY - viewState.offsetY) * ratio;
+  viewState.scale = clampedScale;
+
+  clampPaintViewOffsets(newW, newH);
+}
+
+function syncPaintCanvasSize(recenterIfChanged = true) {
   const stage = $('canvasStage');
+  if (!stage) return null;
   const rect = stage.getBoundingClientRect();
+  if (rect.width < 1 || rect.height < 1) return null;
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(1, Math.floor(rect.width));
-  const h = Math.max(1, Math.floor(rect.height));
+  const targetW = Math.max(1, Math.round(rect.width * dpr));
+  const targetH = Math.max(1, Math.round(rect.height * dpr));
 
   const canvas = $('paintCanvas');
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
   const conf = $('confettiCanvas');
-  conf.width = w;
-  conf.height = h;
+  if (conf && (conf.width !== targetW || conf.height !== targetH)) {
+    conf.width = targetW;
+    conf.height = targetH;
+    const confCtx = conf.getContext('2d');
+    if (confCtx) confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  if (recenterIfChanged && currentSession && rect.width >= 10 && rect.height >= 10) {
+    if (viewState.stageW > 0 && viewState.stageH > 0) {
+      if (Math.abs(rect.width - viewState.stageW) > 0.5 || Math.abs(rect.height - viewState.stageH) > 0.5) {
+        recenterPaintViewForStage(rect.width, rect.height, viewState.stageW, viewState.stageH);
+      }
+    }
+    viewState.stageW = rect.width;
+    viewState.stageH = rect.height;
+  }
+
+  return { canvas, ctx, rect, dpr };
+}
+
+function resizePaintCanvas() {
+  syncPaintCanvasSize(true);
 }
 
 function fitCanvasToScreen() {
   if (!currentSession) return;
   const stage = $('canvasStage');
   const rect = stage.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) {
+    viewState.stageW = 0;
+    viewState.stageH = 0;
+    return;
+  }
   const pad = 20;
   const availW = Math.max(100, rect.width - pad * 2);
   const availH = Math.max(100, rect.height - pad * 2);
@@ -747,19 +835,23 @@ function fitCanvasToScreen() {
   viewState.scale = scale;
   viewState.offsetX = (rect.width - currentSession.width * scale) / 2;
   viewState.offsetY = (rect.height - currentSession.height * scale) / 2;
+  viewState.stageW = rect.width;
+  viewState.stageH = rect.height;
   renderPaintCanvas();
 }
 
 function renderPaintCanvas() {
   if (!currentSession) return;
-  const canvas = $('paintCanvas');
-  const stage = $('canvasStage');
-  const rect = stage.getBoundingClientRect();
-  const ctx = canvas.getContext('2d');
+  const sync = syncPaintCanvasSize(true);
+  if (!sync) return;
+  const { canvas, ctx, rect, dpr } = sync;
 
-  ctx.clearRect(0, 0, rect.width, rect.height);
+  // Always clear and fill the full physical backing buffer in identity transform
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(0, 0, rect.width, rect.height);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const { width, height, palette, grid, painted, selectedColor, peekMode, freestyleMode } = currentSession;
   const s = viewState.scale;
@@ -770,10 +862,12 @@ function renderPaintCanvas() {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(ox - 2, oy - 2, width * s + 4, height * s + 4);
 
+  const viewW = Math.max(rect.width, canvas.width / dpr);
+  const viewH = Math.max(rect.height, canvas.height / dpr);
   const startX = Math.max(0, Math.floor(-ox / s));
-  const endX = Math.min(width - 1, Math.ceil((rect.width - ox) / s));
+  const endX = Math.min(width - 1, Math.ceil((viewW - ox) / s));
   const startY = Math.max(0, Math.floor(-oy / s));
-  const endY = Math.min(height - 1, Math.ceil((rect.height - oy) / s));
+  const endY = Math.min(height - 1, Math.ceil((viewH - oy) / s));
 
   const showNumbers = !peekMode && s >= 11;
   const showGridLines = !peekMode && s >= 7;
@@ -1385,13 +1479,25 @@ let confettiParticles = [];
 
 function launchConfetti() {
   stopConfetti();
+  const stage = $('canvasStage');
   const canvas = $('confettiCanvas');
+  if (!stage || !canvas) return;
+  const initRect = stage.getBoundingClientRect();
+  const initDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const initTargetW = Math.max(1, Math.round(initRect.width * initDpr));
+  const initTargetH = Math.max(1, Math.round(initRect.height * initDpr));
+  if (canvas.width !== initTargetW || canvas.height !== initTargetH) {
+    canvas.width = initTargetW;
+    canvas.height = initTargetH;
+  }
+
   const ctx = canvas.getContext('2d');
   const colors = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
   confettiParticles = [];
+  const spawnW = Math.max(1, initRect.width);
   for (let i = 0; i < 110; i++) {
     confettiParticles.push({
-      x: Math.random() * canvas.width,
+      x: Math.random() * spawnW,
       y: -20 - Math.random() * 200,
       vx: (Math.random() - 0.5) * 4,
       vy: 2.5 + Math.random() * 4,
@@ -1404,7 +1510,20 @@ function launchConfetti() {
 
   const start = performance.now();
   function tick(now) {
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (rect.width >= 1 && rect.height >= 1) {
+      const targetW = Math.max(1, Math.round(rect.width * dpr));
+      const targetH = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     confettiParticles.forEach(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -1431,6 +1550,7 @@ function stopConfetti() {
   const conf = $('confettiCanvas');
   if (conf) {
     const ctx = conf.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, conf.width, conf.height);
   }
 }
@@ -1625,21 +1745,30 @@ function renderCropCanvas() {
   if (rect.width < 10 || rect.height < 10) return;
 
   const canvas = $('cropCanvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.max(1, Math.round(rect.width * dpr));
+  const targetH = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
   const pad = 16;
-  const availW = Math.max(80, rect.width - pad * 2);
-  const availH = Math.max(80, rect.height - pad * 2);
+  const availW = Math.max(1, rect.width - pad * 2);
+  const availH = Math.max(1, rect.height - pad * 2);
   const scale = Math.min(availW / wizardState.srcW, availH / wizardState.srcH);
   const drawW = Math.round(wizardState.srcW * scale);
   const drawH = Math.round(wizardState.srcH * scale);
 
-  canvas.width = Math.round(rect.width);
-  canvas.height = Math.round(rect.height);
-  const dx = Math.round((canvas.width - drawW) / 2);
-  const dy = Math.round((canvas.height - drawH) / 2);
+  const dx = Math.round((rect.width - drawW) / 2);
+  const dy = Math.round((rect.height - drawH) / 2);
   wizardState.cropCanvasRect = { x: dx, y: dy, w: drawW, h: drawH };
 
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(wizardState.srcCanvas, dx, dy, drawW, drawH);
 
   const cx = dx + wizardState.crop.x * drawW;
@@ -1703,6 +1832,7 @@ function setupCropCanvasEvents() {
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     const r = wizardState.cropCanvasRect;
+    if (r.w <= 0 || r.h <= 0) return;
     const cx = r.x + wizardState.crop.x * r.w;
     const cy = r.y + wizardState.crop.y * r.h;
     const cw = wizardState.crop.w * r.w;
@@ -1731,6 +1861,7 @@ function setupCropCanvasEvents() {
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     const r = wizardState.cropCanvasRect;
+    if (r.w <= 0 || r.h <= 0) return;
     const dx = (px - wizardState.dragStart.px) / r.w;
     const dy = (py - wizardState.dragStart.py) / r.h;
     const orig = wizardState.dragStart.crop;
@@ -2028,18 +2159,28 @@ function renderStep2Preview() {
   if (rect.width < 10 || rect.height < 10) return;
 
   const canvas = $('previewCanvas');
-  canvas.width = Math.round(rect.width);
-  canvas.height = Math.round(rect.height);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.max(1, Math.round(rect.width * dpr));
+  const targetH = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
   const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const { width, height, palette, grid } = wizardState.result;
   const pad = 14;
-  const scale = Math.min((canvas.width - pad * 2) / width, (canvas.height - pad * 2) / height);
+  const availW = Math.max(1, rect.width - pad * 2);
+  const availH = Math.max(1, rect.height - pad * 2);
+  const scale = Math.min(availW / width, availH / height);
   const drawW = width * scale;
   const drawH = height * scale;
-  const ox = (canvas.width - drawW) / 2;
-  const oy = (canvas.height - drawH) / 2;
+  const ox = (rect.width - drawW) / 2;
+  const oy = (rect.height - drawH) / 2;
 
   if (wizardState.previewMode === 'original' && wizardState.croppedCanvas) {
     ctx.drawImage(wizardState.croppedCanvas, ox, oy, drawW, drawH);
@@ -2079,6 +2220,42 @@ function renderStep2Preview() {
 /* =========================================================================
    9. EVENT WIRING & INITIALIZATION
 ========================================================================= */
+let viewportSyncRaf = null;
+let viewportSyncTimer = null;
+
+function syncActiveCanvases() {
+  if (!$('paintView').classList.contains('hidden')) {
+    resizePaintCanvas();
+    renderPaintCanvas();
+  }
+  if (!$('sceneStudioView').classList.contains('hidden')) {
+    resizeSceneCanvas();
+    renderSceneCanvas();
+  }
+  if (!$('cutoutModal').classList.contains('hidden')) {
+    renderCutoutCanvas();
+  }
+  if (!$('photoWizard').classList.contains('hidden')) {
+    if (!$('wizardStep1').classList.contains('hidden')) renderCropCanvas();
+    else renderStep2Preview();
+  }
+}
+
+function scheduleCanvasResizeSync(includeSettledCheck = false) {
+  if (viewportSyncRaf) cancelAnimationFrame(viewportSyncRaf);
+  viewportSyncRaf = requestAnimationFrame(() => {
+    viewportSyncRaf = null;
+    syncActiveCanvases();
+  });
+  if (includeSettledCheck) {
+    clearTimeout(viewportSyncTimer);
+    viewportSyncTimer = setTimeout(() => {
+      viewportSyncTimer = null;
+      requestAnimationFrame(() => syncActiveCanvases());
+    }, 250);
+  }
+}
+
 function initApp() {
   // Home actions
   $('choosePhotoBtn').addEventListener('click', () => {
@@ -2355,43 +2532,34 @@ function initApp() {
   setupSceneCanvasEvents();
   setupCutoutCanvasEvents();
 
-  // Keep canvases responsive on resize / orientation change
+  // Keep all canvases responsive on resize, orientation change, and iPadOS viewport settling
   window.addEventListener('resize', () => {
-    if (!$('paintView').classList.contains('hidden')) {
-      resizePaintCanvas();
-      renderPaintCanvas();
-    }
-    if (!$('sceneStudioView').classList.contains('hidden')) {
-      resizeSceneCanvas();
-      renderSceneCanvas();
-    }
-    if (!$('cutoutModal').classList.contains('hidden')) {
-      renderCutoutCanvas();
-    }
-    if (!$('photoWizard').classList.contains('hidden')) {
-      if (!$('wizardStep1').classList.contains('hidden')) renderCropCanvas();
-      else renderStep2Preview();
-    }
+    syncActiveCanvases();
+    scheduleCanvasResizeSync(true);
   });
+
+  const handleOrientationChange = () => {
+    resetAllInteractivePointerStates();
+    syncActiveCanvases();
+    scheduleCanvasResizeSync(true);
+  };
+  window.addEventListener('orientationchange', handleOrientationChange);
+  if (window.screen && window.screen.orientation && typeof window.screen.orientation.addEventListener === 'function') {
+    window.screen.orientation.addEventListener('change', handleOrientationChange);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      scheduleCanvasResizeSync(true);
+    });
+  }
 
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(() => {
-      if (!$('photoWizard').classList.contains('hidden')) {
-        if (!$('wizardStep1').classList.contains('hidden')) renderCropCanvas();
-        else renderStep2Preview();
-      }
-      if (!$('sceneStudioView').classList.contains('hidden')) {
-        resizeSceneCanvas();
-        renderSceneCanvas();
-      }
-      if (!$('cutoutModal').classList.contains('hidden')) {
-        renderCutoutCanvas();
-      }
+      scheduleCanvasResizeSync(true);
     });
-    ro.observe($('cropStage'));
-    ro.observe($('previewStage'));
-    ro.observe($('sceneStage'));
-    ro.observe($('cutoutStage'));
+    [$('canvasStage'), $('cropStage'), $('previewStage'), $('sceneStage'), $('cutoutStage')].forEach(el => {
+      if (el) ro.observe(el);
+    });
   }
 
   // Register offline Service Worker on http/https origins
