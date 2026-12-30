@@ -7,7 +7,7 @@ const SCENE_W = 96;
 const SCENE_H = 60;
 const sceneBgCache = new Map();
 
-// 16 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
+// 21 Pre-Generated Pixel Art Starter Scenes (96 x 60 pixels — roomy for 2-4+ creations)
 const STARTER_SCENES = [
   { id: 'scene-countryside', name: 'Countryside', emoji: '🌻', desc: 'Sunny rolling hills, red barn & flowers' },
   { id: 'scene-buildingsite', name: 'Building Site', emoji: '🏗️', desc: 'Yellow crane, dirt mounds & brick wall' },
@@ -24,7 +24,12 @@ const STARTER_SCENES = [
   { id: 'scene-snowyvillage', name: 'Snowy Village', emoji: '❄️', desc: 'Winter twilight sky, cosy cottages, pines & snowman' },
   { id: 'scene-chemicalplant', name: 'Sonic Chemical Plant Zone', emoji: '🧪', desc: 'Night skyline, girders, hazard stripes & pink liquid' },
   { id: 'scene-livingroom', name: 'Living Room', emoji: '🛋️', desc: 'Cosy sofa, sunny window, lamp, plant, picture & rug' },
-  { id: 'scene-opensea', name: 'Open Sea', emoji: '🌊', desc: 'Sunny sky, seagulls, rolling ocean waves & deep water' }
+  { id: 'scene-opensea', name: 'Open Sea', emoji: '🌊', desc: 'Sunny sky, seagulls, rolling ocean waves & deep water' },
+  { id: 'scene-beach', name: 'Beach', emoji: '🏖️', desc: 'Turquoise waves, golden sand, umbrella, sandcastle & palms' },
+  { id: 'scene-rainbowroad', name: 'Mario Rainbow Road', emoji: '🌈', desc: 'Starry space, glowing rainbow track, star arches & boost pads' },
+  { id: 'scene-birchforest', name: 'Birch Forest', emoji: '🌳', desc: 'Sunlit white birch trunks, leafy canopy, ferns & woodland trail' },
+  { id: 'scene-aquaticruin', name: 'Sonic Aquatic Ruin Zone', emoji: '🏛️', desc: 'Mossy ancient pillars, hanging vines, archway & flooded ruins' },
+  { id: 'scene-icecave', name: 'Minecraft Ice Cave', emoji: '🧊', desc: 'Packed-ice cavern, glowing icicles, crystals & frozen pool' }
 ];
 
 function pxRect(ctx, x, y, w, h, color) {
@@ -1583,6 +1588,879 @@ function getSceneBackgroundCanvas(sceneId) {
     // Tiny subtle rising sea bubbles near left & right deep edges
     [[7, 51], [9, 48], [86, 53], [88, 50], [87, 47]].forEach(([bx, by]) => {
       pxRect(ctx, bx, by, 1, 1, 'rgba(186, 230, 253, 0.7)');
+    });
+  } else if (sceneId === 'scene-beach') {
+    // 🏖️ Beach — bright summer sky, sun & clouds, turquoise ocean with white seafoam, wide golden sand, striped umbrella, towel, sandcastle & framing palm fronds
+    // Bright blue summer sky gradient
+    pxRect(ctx, 0, 0, 96, 6, '#0ea5e9');
+    pxRect(ctx, 0, 6, 96, 6, '#38bdf8');
+    pxRect(ctx, 0, 12, 96, 5, '#7dd3fc');
+    pxRect(ctx, 0, 17, 96, 5, '#bae6fd');
+    // Warm summer sun top-right with soft glow halo
+    pxCircle(ctx, 81, 8, 8, 'rgba(254, 240, 138, 0.28)');
+    pxCircle(ctx, 81, 8, 5, '#fde047');
+    pxCircle(ctx, 81, 8, 3, '#fef9c3');
+    // Fluffy white summer clouds
+    pxCloud(ctx, 21, 4, 1, '#ffffff', '#e0f2fe');
+    pxRect(ctx, 25, 3, 6, 2, '#ffffff');
+    pxCloud(ctx, 51, 6, 1, '#ffffff', '#e0f2fe');
+    pxCloud(ctx, 64, 13, 1, '#f8fafc', '#e0f2fe');
+    // Distant tiny seagulls in open blue sky
+    [[39, 12], [46, 9]].forEach(([gx, gy]) => {
+      pxRect(ctx, gx, gy, 1, 1, '#ffffff');
+      pxRect(ctx, gx + 1, gy, 1, 1, '#e2e8f0');
+      pxRect(ctx, gx + 2, gy + 1, 1, 1, '#475569');
+      pxRect(ctx, gx + 3, gy, 1, 1, '#e2e8f0');
+      pxRect(ctx, gx + 4, gy, 1, 1, '#ffffff');
+    });
+    // Turquoise ocean bands (open water for swimmers/boats!)
+    pxRect(ctx, 0, 22, 96, 1, '#0284c7'); // crisp ocean horizon
+    pxRect(ctx, 0, 23, 96, 4, '#0891b2');
+    pxRect(ctx, 0, 27, 96, 5, '#06b6d4');
+    pxRect(ctx, 0, 32, 96, 7, '#14b8a6');
+    // Sunlit sparkle column shimmering on distant water
+    [[76, 23, 10], [74, 25, 13], [77, 27, 8], [79, 29, 5]].forEach(([sx, sy, sw]) => {
+      pxRect(ctx, sx, sy, sw, 1, '#fef9c3');
+    });
+    // Gentle turquoise wave ripples & mid-ocean seafoam crests
+    for (let x = 0; x < 96; x++) {
+      const w1 = Math.round(28 + Math.sin(x * 0.21 + 0.5) * 1.1);
+      pxRect(ctx, x, w1, 1, 1, '#22d3ee');
+      if (Math.sin(x * 0.21 + 0.5) < -0.45) {
+        pxRect(ctx, x, w1, 1, 1, '#e0f2fe');
+      }
+      const w2 = Math.round(32 + Math.sin(x * 0.16 + 2.2) * 1.2);
+      pxRect(ctx, x, w2, 1, 1, '#5eead4');
+      if (Math.sin(x * 0.16 + 2.2) < -0.3) {
+        pxRect(ctx, x, w2, 1, 1, '#ffffff');
+      }
+    }
+    // Curving shoreline with white seafoam lapping onto wide golden sandy beach
+    for (let x = 0; x < 96; x++) {
+      const shore = Math.round(36 + Math.sin(x * 0.055 - 0.8) * 2 + Math.sin(x * 0.24) * 0.6);
+      // Shallow crystalline turquoise edge
+      pxRect(ctx, x, shore - 2, 1, 2, '#2dd4bf');
+      // Crisp lapping white seafoam
+      pxRect(ctx, x, shore, 1, 1, '#ffffff');
+      pxRect(ctx, x, shore + 1, 1, 1, (x % 3 === 0) ? '#ffffff' : '#e0f2fe');
+      // Wet darker golden sand right below foam
+      pxRect(ctx, x, shore + 2, 1, 2, '#d97706');
+      pxRect(ctx, x, shore + 4, 1, 2, '#eab308');
+      // Wide sunlit golden sandy beach (plenty of open space for characters!)
+      pxRect(ctx, x, shore + 6, 1, 60 - (shore + 6), '#fbbf24');
+    }
+    // Warm golden sunlit sand bands & gentle dune highlights
+    pxRect(ctx, 0, 44, 96, 8, '#fcd34d');
+    pxRect(ctx, 0, 52, 96, 8, '#fde68a');
+    for (let x = 0; x < 96; x++) {
+      const d1 = Math.round(44 + Math.sin(x * 0.09) * 1.2);
+      pxRect(ctx, x, d1, 1, 1, '#fbbf24');
+      const d2 = Math.round(52 + Math.cos(x * 0.08 + 1.2) * 1.1);
+      pxRect(ctx, x, d2, 1, 1, '#fcd34d');
+    }
+    // Subtle warm sand sparkles & tiny shells/starfish
+    [
+      [34, 46, '#f59e0b'], [47, 43, '#f59e0b'], [55, 50, '#fef9c3'], [41, 55, '#f59e0b'],
+      [31, 53, '#fef9c3'], [58, 56, '#f59e0b'], [88, 55, '#f59e0b'], [11, 56, '#f59e0b']
+    ].forEach(([sx, sy, col]) => {
+      pxRect(ctx, sx, sy, 1, 1, col);
+    });
+    // Cute tiny coral starfish & seashell in foreground
+    pxRect(ctx, 45, 54, 3, 1, '#fb7185');
+    pxRect(ctx, 46, 53, 1, 3, '#fb7185');
+    pxRect(ctx, 46, 54, 1, 1, '#fda4af');
+    pxRect(ctx, 35, 49, 2, 2, '#fffbeb');
+    pxRect(ctx, 36, 50, 1, 1, '#fbcfe8');
+    // Colourful striped beach towel laid on the right-mid sand
+    pxRect(ctx, 59, 49, 17, 1, '#d97706'); // towel edge shadow
+    pxRect(ctx, 59, 44, 17, 5, '#f43f5e');
+    for (let tx = 0; tx < 17; tx++) {
+      const band = Math.floor(tx / 3) % 3;
+      const col = band === 0 ? '#ec4899' : (band === 1 ? '#fef08a' : '#38bdf8');
+      pxRect(ctx, 59 + tx, 44, 1, 5, col);
+    }
+    pxRect(ctx, 59, 44, 17, 1, 'rgba(255, 255, 255, 0.35)');
+    // White towel fringe on left and right edges
+    for (let fy = 44; fy <= 48; fy += 2) {
+      pxRect(ctx, 58, fy, 1, 1, '#ffffff');
+      pxRect(ctx, 76, fy, 1, 1, '#ffffff');
+    }
+    // Colourful striped beach umbrella on right sand
+    // Soft oval shadow on sand underneath umbrella
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -9; dx <= 9; dx++) {
+        if ((dx * dx) / 81 + (dy * dy) / 4 <= 1) {
+          pxRect(ctx, 81 + dx, 48 + dy, 1, 1, 'rgba(180, 83, 9, 0.28)');
+        }
+      }
+    }
+    // Umbrella pole anchored in the sand
+    pxRect(ctx, 81, 37, 2, 12, '#f8fafc');
+    pxRect(ctx, 82, 37, 1, 12, '#cbd5e1');
+    // Umbrella dome canopy with bright summer stripes
+    const umbColors = ['#ef4444', '#ffffff', '#facc15', '#06b6d4', '#ef4444'];
+    for (let dy = -7; dy <= 0; dy++) {
+      const span = Math.round(Math.sqrt(Math.max(0, 1 - ((dy + 0.5) / 7.5) ** 2)) * 12);
+      for (let dx = -span; dx <= span; dx++) {
+        const norm = (dx + 12) / 24;
+        const stripe = Math.min(4, Math.floor(norm * 5));
+        pxRect(ctx, 82 + dx, 37 + dy, 1, 1, umbColors[stripe]);
+      }
+    }
+    // Umbrella tip finial & crisp scalloped underside shade
+    pxRect(ctx, 81, 29, 2, 1, '#fde047');
+    pxRect(ctx, 70, 38, 24, 1, 'rgba(15, 23, 42, 0.22)');
+    for (let sx = 70; sx <= 92; sx += 4) {
+      pxRect(ctx, sx, 38, 2, 1, '#ffffff');
+    }
+    // Cute pixel sandcastle in lower-left foreground
+    pxRect(ctx, 14, 54, 14, 1, '#d97706'); // sandcastle shadow
+    // Central keep
+    pxRect(ctx, 17, 46, 8, 8, '#eab308');
+    pxRect(ctx, 17, 46, 2, 8, '#fde047'); // sunlit left face
+    pxRect(ctx, 24, 46, 1, 8, '#b45309'); // shaded right face
+    // Battlements on central keep
+    [17, 20, 23].forEach(bx => pxRect(ctx, bx, 44, 2, 2, '#f59e0b'));
+    pxRect(ctx, 17, 44, 1, 2, '#fef08a');
+    // Flanking mini side towers
+    pxRect(ctx, 14, 49, 4, 5, '#eab308');
+    pxRect(ctx, 14, 49, 1, 5, '#fde047');
+    pxRect(ctx, 14, 47, 2, 2, '#f59e0b');
+    pxRect(ctx, 24, 49, 4, 5, '#d97706');
+    pxRect(ctx, 27, 49, 1, 5, '#b45309');
+    pxRect(ctx, 26, 47, 2, 2, '#d97706');
+    // Arched sandcastle doorway & tiny window
+    pxRect(ctx, 20, 50, 2, 4, '#78350f');
+    pxRect(ctx, 20, 47, 2, 1, '#92400e');
+    // Tiny fluttering red beach flag on top
+    pxRect(ctx, 21, 40, 1, 5, '#78350f');
+    pxRect(ctx, 22, 40, 4, 2, '#ef4444');
+    pxRect(ctx, 22, 40, 2, 1, '#fca5a5');
+    // Tropical palm tree framing the far-left edge cleanly
+    // Curved segmented trunk rising from lower-left shore
+    for (let y = 13; y <= 50; y++) {
+      const t = (y - 13) / 37;
+      const tx = Math.round(11 - Math.sin(t * Math.PI * 0.65) * 6 - t * 2);
+      const tw = y > 38 ? 4 : 3;
+      pxRect(ctx, tx, y, tw, 1, (y % 3 === 0) ? '#78350f' : '#92400e');
+      pxRect(ctx, tx, y, 1, 1, '#b45309'); // sunlit right-ish bark highlight
+      pxRect(ctx, tx + tw - 1, y, 1, 1, '#5c3a21');
+    }
+    // Cluster of coconuts nestled beneath the palm crown
+    pxCircle(ctx, 10, 14, 1, '#78350f');
+    pxCircle(ctx, 12, 14, 1, '#5c3a21');
+    pxRect(ctx, 11, 13, 1, 1, '#a16207');
+    // Lush sweeping tropical palm fronds arching out from (11, 12)
+    const drawFrond = (x0, y0, dx, dy, droop, steps) => {
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const fx = Math.round(x0 + dx * t);
+        const fy = Math.round(y0 + dy * t + droop * t * t);
+        pxRect(ctx, fx, fy, 2, 2, t < 0.45 ? '#22c55e' : '#16a34a');
+        pxRect(ctx, fx, fy - 1, 2, 1, '#4ade80');
+        // Hanging leaflet tips
+        if (i > 1 && i % 2 === 0) {
+          pxRect(ctx, fx, fy + 2, 1, 2, '#15803d');
+        }
+      }
+    };
+    drawFrond(11, 11, 16, -6, 9, 14);   // upper-right sweeping frond
+    drawFrond(11, 12, 18, 1, 8, 14);    // lower-right arching frond
+    drawFrond(11, 11, 7, -10, 5, 10);   // high top-right frond
+    drawFrond(10, 11, -11, -6, 7, 10);  // upper-left frond
+    drawFrond(10, 12, -11, 2, 8, 10);   // lower-left drooping frond
+  } else if (sceneId === 'scene-rainbowroad') {
+    // 🌈 Mario Rainbow Road — deep starry cosmos, colourful stars & planets, sweeping glowing neon rainbow track, golden star-arches & glowing boost pads
+    // Deep cosmic space backdrop
+    pxRect(ctx, 0, 0, 96, 14, '#050414');
+    pxRect(ctx, 0, 14, 96, 14, '#0a0724');
+    pxRect(ctx, 0, 28, 96, 16, '#110b36');
+    pxRect(ctx, 0, 44, 96, 16, '#190f4a');
+    // Ethereal cosmic nebula glows
+    pxCircle(ctx, 20, 18, 16, 'rgba(99, 102, 241, 0.14)');
+    pxCircle(ctx, 74, 16, 15, 'rgba(236, 72, 153, 0.13)');
+    pxCircle(ctx, 48, 22, 14, 'rgba(56, 189, 248, 0.12)');
+    pxCircle(ctx, 84, 42, 12, 'rgba(168, 85, 247, 0.14)');
+    // Colourful twinkling stars & glowing plus-sparkles
+    const rrStars = [
+      [5, 4, '#ffffff', true], [14, 6, '#fde047', false], [24, 3, '#67e8f9', false],
+      [35, 7, '#f472b6', true], [46, 4, '#ffffff', false], [57, 6, '#fde047', true],
+      [68, 3, '#c084fc', false], [78, 5, '#67e8f9', false], [91, 4, '#ffffff', true],
+      [7, 22, '#67e8f9', false], [19, 25, '#fde047', true], [29, 16, '#ffffff', false],
+      [43, 13, '#f472b6', false], [61, 14, '#67e8f9', true], [74, 21, '#ffffff', false],
+      [89, 22, '#fde047', true], [9, 36, '#f472b6', false], [16, 45, '#67e8f9', true],
+      [6, 52, '#ffffff', false], [88, 35, '#c084fc', false], [84, 47, '#fde047', false],
+      [92, 54, '#67e8f9', true], [26, 28, '#c084fc', false], [69, 29, '#f472b6', false]
+    ];
+    rrStars.forEach(([sx, sy, col, big]) => {
+      pxRect(ctx, sx, sy, 1, 1, col);
+      if (big) {
+        pxRect(ctx, sx - 1, sy, 1, 1, 'rgba(255, 255, 255, 0.45)');
+        pxRect(ctx, sx + 1, sy, 1, 1, 'rgba(255, 255, 255, 0.45)');
+        pxRect(ctx, sx, sy - 1, 1, 1, 'rgba(255, 255, 255, 0.45)');
+        pxRect(ctx, sx, sy + 1, 1, 1, 'rgba(255, 255, 255, 0.45)');
+      }
+    });
+    // Distant ringed pastel-violet planet (top-left)
+    pxCircle(ctx, 13, 13, 5, '#9333ea');
+    pxCircle(ctx, 12, 12, 3, '#c084fc');
+    pxRect(ctx, 10, 10, 2, 1, '#f5d0fe');
+    for (let dx = -9; dx <= 9; dx++) {
+      const ry = Math.round(13 + dx * 0.22);
+      pxRect(ctx, 13 + dx, ry, 1, 1, (dx % 2 === 0) ? '#fde047' : '#67e8f9');
+    }
+    // Distant cyan-teal cratered planet (top-right)
+    pxCircle(ctx, 83, 12, 5, '#0284c7');
+    pxCircle(ctx, 82, 11, 3, '#38bdf8');
+    pxRect(ctx, 80, 10, 2, 1, '#bae6fd');
+    pxRect(ctx, 84, 13, 2, 2, '#0369a1');
+    // Tiny coral planetoid in upper sky
+    pxCircle(ctx, 37, 10, 2, '#fb7185');
+    pxRect(ctx, 36, 9, 1, 1, '#fecdd3');
+    // Floating glowing golden star-rings flanking the track in outer space
+    const drawStarRing = (cx, cy, r) => {
+      pxCircle(ctx, cx, cy, r + 2, 'rgba(250, 204, 21, 0.14)');
+      for (let a = 0; a < 360; a += 18) {
+        const rad = (a * Math.PI) / 180;
+        const rx = Math.round(cx + Math.cos(rad) * r);
+        const ry = Math.round(cy + Math.sin(rad) * r);
+        pxRect(ctx, rx, ry, 1, 1, (a % 36 === 0) ? '#fef08a' : '#facc15');
+      }
+      // Crisp tiny golden star in ring center
+      pxRect(ctx, cx, cy - 1, 1, 3, '#fef08a');
+      pxRect(ctx, cx - 1, cy, 3, 1, '#fef08a');
+      pxRect(ctx, cx, cy, 1, 1, '#ffffff');
+    };
+    drawStarRing(14, 34, 4);
+    drawStarRing(84, 32, 4);
+    // Track curve geometry helper (sweeping S-curve from foreground y=59 tapering smoothly to horizon y=19)
+    const rrTrack = (y) => {
+      const t = (y - 19) / 40; // 0 at horizon, 1 at foreground
+      const cx = 48 + Math.sin((1 - t) * Math.PI * 1.38) * 14 * (1 - t * 0.65);
+      const halfW = 1.5 + Math.pow(t, 1.38) * 35.5;
+      return { cx, halfW, t };
+    };
+    const rainbowCols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+    // Soft glowing neon aura beneath the sweeping rainbow track
+    for (let y = 19; y < 60; y++) {
+      const { cx, halfW } = rrTrack(y);
+      pxRect(ctx, cx - halfW - 3, y, (halfW + 3) * 2, 1, 'rgba(168, 85, 247, 0.22)');
+      pxRect(ctx, cx - halfW - 1, y, (halfW + 1) * 2, 1, 'rgba(255, 255, 255, 0.20)');
+    }
+    // Glowing horizon star burst where the rainbow track vanishes into space
+    const horiz = rrTrack(19);
+    pxCircle(ctx, horiz.cx, 19, 4, 'rgba(254, 240, 138, 0.28)');
+    pxRect(ctx, horiz.cx - 2, 19, 5, 1, '#fef9c3');
+    pxRect(ctx, horiz.cx, 17, 1, 5, '#fef9c3');
+    pxRect(ctx, horiz.cx, 19, 1, 1, '#ffffff');
+    // Draw the 6 vivid glowing neon rainbow lanes + crisp white/gold side guardrails
+    const tileRows = new Set([22, 24, 27, 30, 34, 38, 43, 49, 55]);
+    for (let y = 19; y < 60; y++) {
+      const { cx, halfW } = rrTrack(y);
+      const left = Math.round(cx - halfW);
+      const right = Math.round(cx + halfW);
+      const width = Math.max(3, right - left);
+      const isTileLine = tileRows.has(y);
+      for (let px = left; px < right; px++) {
+        const u = (px - left) / width;
+        const lane = Math.min(5, Math.floor(u * 6));
+        pxRect(ctx, px, y, 1, 1, rainbowCols[lane]);
+        // Subtle Mario Kart rainbow tile shimmer grid
+        if (isTileLine) {
+          pxRect(ctx, px, y, 1, 1, 'rgba(255, 255, 255, 0.32)');
+        } else if (y > 28 && ((px + y) % 9 === 0)) {
+          pxRect(ctx, px, y, 1, 1, 'rgba(255, 255, 255, 0.14)');
+        }
+      }
+      // Bright glowing gold-and-white side curbs
+      const curbCol = (y % 4 < 2) ? '#ffffff' : '#fef08a';
+      pxRect(ctx, left - 1, y, y < 25 ? 1 : 2, 1, curbCol);
+      pxRect(ctx, right - (y < 25 ? 0 : 1), y, y < 25 ? 1 : 2, 1, curbCol);
+    }
+    // Glowing Mario Kart chevron boost pads (perspective-tapered double arrows pointing along the track)
+    const drawBoostPad = (cx, topY, halfW, h) => {
+      // Soft glowing cyan aura
+      pxRect(ctx, cx - halfW - 1, topY, halfW * 2 + 2, h, 'rgba(34, 211, 238, 0.28)');
+      // Perspective-tapered dark metallic pad base
+      for (let dy = 0; dy < h; dy++) {
+        const rowHalf = Math.max(2, Math.round(halfW - ((h - 1 - dy) / Math.max(1, h)) * 1.5));
+        pxRect(ctx, cx - rowHalf, topY + dy, rowHalf * 2, 1, 'rgba(15, 23, 42, 0.78)');
+      }
+      // Crisp glowing forward-pointing double chevron arrows (^ ^)
+      const drawChevron = (apexY, span, mainCol, coreCol) => {
+        for (let i = 0; i <= span; i++) {
+          const cy = apexY + Math.floor(i / 2);
+          if (cy >= topY && cy < topY + h) {
+            pxRect(ctx, cx - i, cy, 1, 1, i <= 1 ? coreCol : mainCol);
+            pxRect(ctx, cx + i, cy, 1, 1, i <= 1 ? coreCol : mainCol);
+          }
+        }
+      };
+      drawChevron(topY, Math.max(2, halfW - 2), '#22d3ee', '#ffffff');
+      drawChevron(topY + 2, Math.max(2, halfW - 1), '#fef08a', '#ffffff');
+      if (h >= 6) {
+        drawChevron(topY + 4, Math.max(2, halfW - 1), '#22d3ee', '#e0f2fe');
+      }
+    };
+    drawBoostPad(35, 50, 5, 6); // Foreground left boost pad
+    drawBoostPad(61, 50, 5, 6); // Foreground right boost pad
+    drawBoostPad(53, 41, 4, 4); // Midground center boost pad
+    // Golden star-archways spanning cleanly over the rainbow road (separated in depth)
+    const drawRainbowArch = (baseY, archH, thickness, hasBigStar) => {
+      const { cx, halfW } = rrTrack(baseY);
+      const span = Math.round(halfW + 2);
+      // Soft golden halo along arch crown
+      for (let a = 0; a <= 180; a += 6) {
+        const rad = (a * Math.PI) / 180;
+        const ax = Math.round(cx + Math.cos(rad) * span);
+        const ay = Math.round(baseY - Math.sin(rad) * archH);
+        pxRect(ctx, ax - 1, ay - 1, thickness + 2, thickness + 2, 'rgba(250, 204, 21, 0.22)');
+      }
+      // Solid golden arch ring
+      for (let a = 0; a <= 180; a += 4) {
+        const rad = (a * Math.PI) / 180;
+        const ax = Math.round(cx + Math.cos(rad) * span);
+        const ay = Math.round(baseY - Math.sin(rad) * archH);
+        pxRect(ctx, ax, ay, thickness, thickness, (a % 24 < 12) ? '#facc15' : '#f59e0b');
+        pxRect(ctx, ax, ay, 1, 1, '#fef9c3');
+      }
+      // Glowing golden arch bases anchoring to curbs
+      pxRect(ctx, cx - span - 1, baseY - 2, thickness + 2, 3, '#f59e0b');
+      pxRect(ctx, cx + span - 1, baseY - 2, thickness + 2, 3, '#f59e0b');
+      pxRect(ctx, cx - span, baseY - 2, thickness, 1, '#fef08a');
+      pxRect(ctx, cx + span, baseY - 2, thickness, 1, '#fef08a');
+      // Golden Super Star ornament perched at the apex of the arch
+      const topX = Math.round(cx);
+      const topY = Math.round(baseY - archH);
+      if (hasBigStar) {
+        pxCircle(ctx, topX, topY, 4, 'rgba(254, 240, 138, 0.30)');
+        pxRect(ctx, topX, topY - 3, 1, 7, '#facc15');
+        pxRect(ctx, topX - 3, topY, 7, 1, '#facc15');
+        pxRect(ctx, topX - 1, topY - 1, 3, 3, '#fde047');
+        pxRect(ctx, topX - 2, topY + 2, 1, 1, '#f59e0b');
+        pxRect(ctx, topX + 2, topY + 2, 1, 1, '#f59e0b');
+        pxRect(ctx, topX, topY, 1, 1, '#ffffff');
+      } else {
+        pxRect(ctx, topX, topY - 1, 1, 3, '#fef08a');
+        pxRect(ctx, topX - 1, topY, 3, 1, '#fef08a');
+        pxRect(ctx, topX, topY, 1, 1, '#ffffff');
+      }
+    };
+    drawRainbowArch(24, 6, 1, false); // Distant horizon golden arch
+    drawRainbowArch(36, 14, 2, true); // Hero midground golden star-arch
+  } else if (sceneId === 'scene-birchforest') {
+    // 🌳 Birch Forest — peaceful real-world natural woodland: sunlit sky through golden-green & spring-green canopies, papery white birch trunks at varying depths, dappled light, ferns, wildflowers & winding woodland trail
+    // Soft sunlit morning sky peeking through the treetops
+    pxRect(ctx, 0, 0, 96, 8, '#bae6fd');
+    pxRect(ctx, 0, 8, 96, 9, '#e0f2fe');
+    pxRect(ctx, 0, 17, 96, 10, '#fef9c3');
+    pxRect(ctx, 0, 27, 96, 12, '#ecfccb');
+    // Distant misty sage woodland ridges & sunlit grove haze
+    for (let x = 0; x < 96; x++) {
+      const h1 = Math.round(28 + Math.sin(x * 0.08 + 0.4) * 2.5);
+      pxRect(ctx, x, h1, 1, 40 - h1, '#bef264');
+      const h2 = Math.round(32 + Math.sin(x * 0.11 + 2.2) * 2);
+      pxRect(ctx, x, h2, 1, 40 - h2, '#84cc16');
+    }
+    // Distant slender pale silver-white birch trunks tucked beneath the left & right woodland canopies
+    [[13, 14, 37, 1], [29, 12, 38, 1], [38, 11, 37, 1], [58, 11, 37, 1], [67, 13, 38, 1], [82, 13, 38, 1]].forEach(([bx, topY, botY, w]) => {
+      pxRect(ctx, bx, topY, w, botY - topY, '#e2e8f0');
+      for (let y = topY + 3; y < botY - 2; y += 5) {
+        pxRect(ctx, bx, y, 1, 1, '#94a3b8');
+      }
+    });
+    // Mossy sunlit woodland forest floor
+    pxRect(ctx, 0, 36, 96, 5, '#84cc16');
+    pxRect(ctx, 0, 41, 96, 7, '#65a30d');
+    pxRect(ctx, 0, 48, 96, 7, '#4d7c0f');
+    pxRect(ctx, 0, 55, 96, 5, '#3f6212');
+    // Dappled golden sunlight patches glowing across the mossy grass
+    [
+      [14, 39, 10, 2], [32, 42, 12, 2], [58, 40, 11, 2], [75, 44, 9, 2],
+      [20, 49, 11, 2], [64, 51, 12, 2], [11, 56, 9, 2], [78, 55, 10, 2]
+    ].forEach(([dx, dy, dw, dh]) => {
+      pxRect(ctx, dx, dy, dw, dh, 'rgba(254, 240, 138, 0.30)');
+      pxRect(ctx, dx + 2, dy, Math.max(2, dw - 4), 1, '#d9f99d');
+    });
+    // Winding natural dirt woodland trail sweeping from sunlit clearing to foreground
+    for (let y = 37; y < 60; y++) {
+      const t = (y - 37) / 22;
+      const cx = Math.round(50 + Math.sin(t * Math.PI * 1.35 + 0.5) * 6 - t * 3);
+      const halfW = Math.round(2.5 + t * 9.5);
+      // Soft mossy trail verge
+      pxRect(ctx, cx - halfW - 1, y, (halfW + 1) * 2, 1, '#3f6212');
+      // Earthy woodland dirt base
+      pxRect(ctx, cx - halfW, y, halfW * 2, 1, (y % 2 === 0) ? '#b45309' : '#a16207');
+      // Sunlit sandy-loam center track
+      const inner = Math.max(1, halfW - 2);
+      pxRect(ctx, cx - inner, y, inner * 2, 1, (y % 3 === 0) ? '#d6b27c' : '#caa268');
+      // Warm dappled light streaks across the trail
+      if (y === 41 || y === 47 || y === 53 || y === 57) {
+        pxRect(ctx, cx - inner + 1, y, Math.max(2, inner), 1, '#fde68a');
+      }
+    }
+    // Tiny woodland trail pebbles & leaf litter
+    [[44, 48, '#78716c'], [51, 52, '#94a3b8'], [40, 56, '#78716c'], [49, 44, '#a16207'], [54, 57, '#78716c']].forEach(([px, py, col]) => {
+      pxRect(ctx, px, py, 1, 1, col);
+    });
+    // Soft diagonal sunbeams filtering down through the canopy clearing
+    for (let y = 10; y < 44; y++) {
+      const shift = Math.round((y - 10) * 0.25);
+      pxRect(ctx, 43 + shift, y, 5, 1, 'rgba(254, 249, 195, 0.14)');
+      pxRect(ctx, 52 + shift, y, 4, 1, 'rgba(254, 249, 195, 0.12)');
+    }
+    // Helper to render authentic papery white real-world birch trunks with subtle dark bark markings & organic twigs
+    const drawBirchTree = (baseX, baseY, topY, width, lean, seed) => {
+      // Soft mossy root shadow
+      pxRect(ctx, baseX - 1, baseY, width + 3, 1, '#365314');
+      for (let y = topY; y <= baseY; y++) {
+        const t = (baseY - y) / Math.max(1, baseY - topY);
+        const x = Math.round(baseX + lean * t);
+        const w = (y > baseY - 3 && width >= 3) ? width + 1 : width;
+        // Creamy papery white trunk with gentle cool-grey shading on right edge
+        pxRect(ctx, x, y, w, 1, '#f8fafc');
+        pxRect(ctx, x, y, 1, 1, '#ffffff');
+        if (w >= 3) {
+          pxRect(ctx, x + w - 1, y, 1, 1, '#cbd5e1');
+        } else if (w === 2) {
+          pxRect(ctx, x + 1, y, 1, 1, '#e2e8f0');
+        }
+        // Subtle dark papery horizontal birch bark lenticels & textured base
+        if (y > baseY - 3) {
+          pxRect(ctx, x + ((y + seed) % w), y, Math.min(2, w), 1, '#475569');
+        } else if (((y * 7 + seed * 13) % 11) === 0) {
+          const bx = x + ((y + seed) % Math.max(1, w - 1));
+          pxRect(ctx, bx, y, Math.min(2, w), 1, '#334155');
+        } else if (((y * 5 + seed * 11) % 13) === 0) {
+          pxRect(ctx, x + (w - 1), y, 1, 1, '#64748b');
+        }
+      }
+      // Slender natural upward-forking twigs tucked neatly into the leafy canopy
+      const topX = Math.round(baseX + lean);
+      for (let i = 1; i <= 3; i++) {
+        pxRect(ctx, topX - i, topY + 6 - i, 1, 1, '#78716c');
+        pxRect(ctx, topX + width - 1 + i, topY + 7 - i, 1, 1, '#94a3b8');
+      }
+    };
+    // Mid-depth birch trunks
+    drawBirchTree(19, 41, 11, 2, -1, 1);
+    drawBirchTree(35, 40, 12, 2, 1, 2);
+    drawBirchTree(61, 41, 11, 2, -1, 3);
+    drawBirchTree(77, 42, 12, 2, 1, 4);
+    // Foreground framing papery white birch trunks (leaving center trail & clearing open!)
+    drawBirchTree(4, 52, 6, 4, 1, 5);
+    drawBirchTree(25, 47, 8, 3, -1, 6);
+    drawBirchTree(70, 48, 8, 3, 1, 7);
+    drawBirchTree(87, 53, 5, 4, -1, 8);
+    // Layered golden-green & spring-green natural leafy canopies (organic feathery edges, sky peeking through center!)
+    const canopyClusters = [
+      // Deep shade back clusters
+      [6, 4, 9, '#15803d'], [20, 3, 8, '#3f6212'], [34, 2, 7, '#15803d'],
+      [64, 2, 8, '#3f6212'], [78, 4, 9, '#15803d'], [92, 5, 8, '#15803d'],
+      [3, 13, 7, '#3f6212'], [93, 14, 7, '#3f6212'],
+      // Mid spring-green clusters
+      [10, 7, 8, '#4d7c0f'], [25, 6, 7, '#65a30d'], [37, 5, 6, '#65a30d'],
+      [60, 6, 6, '#4d7c0f'], [73, 7, 8, '#65a30d'], [87, 8, 8, '#4d7c0f'],
+      [15, 13, 5, '#65a30d'], [82, 14, 6, '#65a30d'],
+      // Sunlit golden-green & chartreuse crown highlights
+      [14, 6, 5, '#84cc16'], [28, 7, 5, '#a3e635'], [38, 8, 4, '#bef264'],
+      [59, 8, 4, '#a3e635'], [70, 8, 5, '#84cc16'], [83, 9, 5, '#a3e635'],
+      [9, 11, 4, '#a3e635'], [90, 12, 4, '#84cc16'], [22, 11, 3, '#bef264'], [76, 12, 3, '#bef264']
+    ];
+    canopyClusters.forEach(([cx, cy, r, col]) => {
+      pxCircle(ctx, cx, cy, r, col);
+    });
+    // Delicate feathery scattered sunlit pixel leaves along canopy edges
+    [
+      [41, 10, '#a3e635'], [43, 8, '#bef264'], [54, 9, '#a3e635'], [56, 11, '#bef264'],
+      [18, 17, '#84cc16'], [27, 15, '#a3e635'], [68, 15, '#84cc16'], [79, 18, '#a3e635'],
+      [11, 18, '#65a30d'], [86, 19, '#65a30d'], [32, 12, '#fde047'], [64, 12, '#fde047'],
+      [15, 9, '#fde047'], [74, 10, '#fde047']
+    ].forEach(([lx, ly, col]) => {
+      pxRect(ctx, lx, ly, 2, 1, col);
+    });
+    // Mossy woodland ferns nestled around tree roots & foreground edges
+    const drawFern = (fx, fy) => {
+      pxRect(ctx, fx, fy + 2, 5, 1, '#15803d');
+      pxRect(ctx, fx - 2, fy + 1, 3, 1, '#16a34a');
+      pxRect(ctx, fx + 4, fy + 1, 3, 1, '#16a34a');
+      pxRect(ctx, fx - 3, fy, 2, 1, '#4ade80');
+      pxRect(ctx, fx + 6, fy, 2, 1, '#4ade80');
+      pxRect(ctx, fx + 1, fy - 1, 3, 2, '#22c55e');
+      pxRect(ctx, fx + 2, fy - 2, 1, 1, '#84cc16');
+    };
+    drawFern(8, 52);
+    drawFern(21, 46);
+    drawFern(66, 47);
+    drawFern(81, 52);
+    drawFern(2, 44);
+    drawFern(90, 45);
+    // Small mossy woodland rocks near left & right trail edges
+    [[16, 55, 5], [75, 56, 5]].forEach(([rx, ry, rw]) => {
+      pxRect(ctx, rx, ry, rw, 3, '#64748b');
+      pxRect(ctx, rx + 1, ry, rw - 2, 1, '#84cc16'); // soft green moss cap
+      pxRect(ctx, rx + rw - 1, ry + 1, 1, 2, '#475569');
+    });
+    // Cheerful woodland wildflowers (white anemones, buttercups, bluebells & pink blossoms)
+    [
+      [13, 47, '#ffffff'], [17, 50, '#fde047'], [28, 52, '#60a5fa'], [31, 45, '#ffffff'],
+      [28, 56, '#f472b6'], [63, 44, '#fde047'], [68, 53, '#60a5fa'], [73, 50, '#ffffff'],
+      [80, 47, '#f472b6'], [85, 56, '#fde047'], [6, 57, '#60a5fa'], [92, 51, '#ffffff']
+    ].forEach(([wx, wy, col]) => {
+      pxRect(ctx, wx, wy + 1, 1, 2, '#15803d');
+      pxRect(ctx, wx, wy, 2, 1, col);
+      pxRect(ctx, wx, wy + 1, 1, 1, col);
+    });
+  } else if (sceneId === 'scene-aquaticruin') {
+    // 🏛️ Sonic Aquatic Ruin Zone — iconic Sonic 2 flooded ancient temple: distant lush hills & blue sky, weathered mossy pillars, carved archway & midground platform, hanging vines & shimmering blue-teal water with submerged pillars
+    // Bright Sonic 2 daytime blue sky at the top (extends safely below hill troughs)
+    pxRect(ctx, 0, 0, 96, 5, '#1d4ed8');
+    pxRect(ctx, 0, 5, 96, 5, '#3b82f6');
+    pxRect(ctx, 0, 10, 96, 5, '#60a5fa');
+    pxRect(ctx, 0, 15, 96, 12, '#93c5fd');
+    // Fluffy pixel clouds drifting across the sky
+    pxCloud(ctx, 18, 3, 1, '#ffffff', '#dbeafe');
+    pxCloud(ctx, 64, 4, 1, '#ffffff', '#dbeafe');
+    // Distant lush rolling emerald hills & ancient forested ruins skyline
+    for (let x = 0; x < 96; x++) {
+      const h1 = Math.round(18 + Math.sin(x * 0.07 + 0.5) * 3.5);
+      pxRect(ctx, x, h1, 1, 41 - h1, '#0d9488');
+      pxRect(ctx, x, h1, 1, 1, '#14b8a6');
+      const h2 = Math.round(23 + Math.sin(x * 0.095 + 2.4) * 3);
+      pxRect(ctx, x, h2, 1, 41 - h2, '#15803d');
+      pxRect(ctx, x, h2, 1, 1, '#22c55e');
+    }
+    // Distant shimmering temple waterfall cascading down far hillside (stopping cleanly at treeline)
+    pxRect(ctx, 57, 20, 4, 12, '#38bdf8');
+    pxRect(ctx, 58, 20, 2, 12, '#bae6fd');
+    for (let wy = 21; wy < 32; wy += 3) {
+      pxRect(ctx, 58, wy, 2, 1, '#ffffff');
+    }
+    // Lush dark jungle treeline behind the flooded temple
+    for (let x = 0; x < 96; x += 6) {
+      pxCircle(ctx, x + 2, 31, 5, '#064e3b');
+      pxCircle(ctx, x + 4, 29, 3, '#14532d');
+    }
+    // Shimmering blue-teal flooded water base along the lower section (y = 41..60)
+    const waterY = 41;
+    pxRect(ctx, 0, waterY, 96, 4, '#0891b2');
+    pxRect(ctx, 0, waterY + 4, 96, 5, '#0e7490');
+    pxRect(ctx, 0, waterY + 9, 96, 5, '#155e75');
+    pxRect(ctx, 0, waterY + 14, 96, 5, '#164e63');
+    // Sunken carved temple seabed stones along the very bottom
+    for (let x = 0; x < 96; x += 8) {
+      pxRect(ctx, x, 56, 7, 4, '#134e5e');
+      pxRect(ctx, x, 56, 7, 1, '#1e6b7b');
+    }
+    // Helper to draw weathered fluted ancient stone pillars (above water & submerged beneath!)
+    const drawRuinPillar = (px, topY, w, hasCapital, brokenTop) => {
+      // Above-water weathered stone column
+      const bodyTop = brokenTop ? topY + 3 : topY;
+      const aboveH = Math.max(0, waterY - bodyTop);
+      if (brokenTop) {
+        // Stepped ancient broken left shoulder rising seamlessly against the sky gradient
+        const leftW = Math.floor(w / 2);
+        pxRect(ctx, px, topY, leftW, 3, '#a8a29e');
+        pxRect(ctx, px, topY, 2, 3, '#d6d3d1');
+        pxRect(ctx, px, topY, leftW + 1, 2, '#16a34a');
+        pxRect(ctx, px + 1, topY - 1, 3, 1, '#4ade80');
+      }
+      if (aboveH > 0) {
+        pxRect(ctx, px, bodyTop, w, aboveH, '#a8a29e');
+        pxRect(ctx, px, bodyTop, 2, aboveH, '#d6d3d1'); // sunlit left face
+        pxRect(ctx, px + w - 2, bodyTop, 2, aboveH, '#57534e'); // shaded right face
+        // Classical vertical fluting grooves
+        for (let fx = px + 2; fx < px + w - 2; fx += 2) {
+          pxRect(ctx, fx, bodyTop + 2, 1, Math.max(0, aboveH - 3), '#78716c');
+        }
+        // Horizontal ancient block seams & cracks
+        for (let sy = bodyTop + 6; sy < waterY; sy += 7) {
+          pxRect(ctx, px, sy, w, 1, '#57534e');
+          pxRect(ctx, px + 1, sy + 1, w - 2, 1, '#e7e5e4');
+        }
+        // Weathered moss patches clinging to the stone
+        for (let my = bodyTop + 3; my < waterY - 2; my += 9) {
+          pxRect(ctx, px, my, 3, 2, '#16a34a');
+          pxRect(ctx, px + 1, my, 2, 1, '#4ade80');
+        }
+        if (hasCapital) {
+          pxRect(ctx, px - 1, bodyTop, w + 2, 3, '#d6d3d1');
+          pxRect(ctx, px - 1, bodyTop + 2, w + 2, 1, '#57534e');
+          pxRect(ctx, px - 1, bodyTop, w + 2, 1, '#22c55e'); // mossy cap top
+        }
+      }
+      // Submerged lower portion of the pillar visible through shimmering blue-teal water!
+      for (let y = waterY; y < 58; y++) {
+        const ripple = Math.round(Math.sin(y * 0.65) * 0.6);
+        const sx = px + ripple;
+        pxRect(ctx, sx, y, w, 1, '#1e6b7b');
+        pxRect(ctx, sx, y, 2, 1, '#2c8394');
+        pxRect(ctx, sx + w - 2, y, 2, 1, '#124b59');
+        if (y % 6 === 0) {
+          pxRect(ctx, sx, y, w, 1, '#124b59');
+        }
+      }
+    };
+    // Background archway supporting columns (descending right into the water!)
+    drawRuinPillar(24, 18, 7, false, false);
+    drawRuinPillar(65, 18, 7, false, false);
+    // Iconic midground carved stone temple archway lintel & pediment (x = 20..76, y = 12..19)
+    pxRect(ctx, 20, 13, 56, 6, '#a8a29e');
+    pxRect(ctx, 20, 13, 56, 1, '#e7e5e4');
+    pxRect(ctx, 20, 18, 56, 1, '#57534e');
+    // Carved geometric Sonic 2 frieze blocks along the archway lintel
+    for (let x = 22; x < 74; x += 6) {
+      pxRect(ctx, x, 14, 4, 3, '#78716c');
+      pxRect(ctx, x + 1, 15, 2, 1, '#d6d3d1');
+    }
+    // Weathered stepped pediment & emerald moss crown atop the archway
+    pxRect(ctx, 27, 10, 42, 3, '#a8a29e');
+    pxRect(ctx, 35, 8, 26, 2, '#d6d3d1');
+    pxRect(ctx, 20, 12, 56, 1, '#16a34a');
+    pxRect(ctx, 26, 10, 16, 1, '#22c55e');
+    pxRect(ctx, 48, 8, 13, 1, '#4ade80');
+    // Inner curved stone arch spandrels under lintel
+    pxRect(ctx, 31, 19, 4, 2, '#78716c');
+    pxRect(ctx, 31, 21, 2, 2, '#57534e');
+    pxRect(ctx, 61, 19, 4, 2, '#78716c');
+    pxRect(ctx, 63, 21, 2, 2, '#57534e');
+    // Foreground left & right towering weathered ancient temple pillars (extending into water!)
+    drawRuinPillar(4, 3, 10, true, false);
+    drawRuinPillar(82, 7, 10, false, true);
+    // Midground solid mossy carved stone platform (spacious flat deck for placing Sonic & characters!)
+    pxRect(ctx, 18, 34, 60, 6, '#a8a29e');
+    pxRect(ctx, 18, 39, 60, 1, '#57534e');
+    // Classic Sonic 2 carved checkered stone reliefs on platform fascia
+    for (let x = 18; x < 78; x += 6) {
+      pxRect(ctx, x, 35, 5, 4, (x % 12 === 0) ? '#78716c' : '#a8a29e');
+      pxRect(ctx, x + 1, 36, 3, 2, (x % 12 === 0) ? '#a8a29e' : '#d6d3d1');
+      pxRect(ctx, x + 5, 35, 1, 4, '#57534e');
+    }
+    // Lush vibrant emerald moss & grass carpet along the platform top edge
+    pxRect(ctx, 17, 32, 62, 2, '#16a34a');
+    pxRect(ctx, 17, 32, 62, 1, '#4ade80');
+    for (let x = 19; x < 77; x += 5) {
+      pxRect(ctx, x, 34, 2, 2, '#15803d');
+    }
+    // Floating classic golden Sonic rings above the midground stone platform
+    [[38, 27], [46, 27], [54, 27]].forEach(([rx, ry]) => {
+      pxRect(ctx, rx, ry, 4, 4, '#facc15');
+      pxRect(ctx, rx + 1, ry, 2, 1, '#fef08a');
+      pxRect(ctx, rx + 1, ry + 1, 2, 2, '#15803d');
+    });
+    // Draped hanging lush green vines cascading from archway & pillars
+    [
+      [13, 6, 17], [23, 13, 11], [34, 18, 9], [43, 18, 6],
+      [56, 18, 10], [64, 18, 7], [74, 13, 13], [83, 10, 15]
+    ].forEach(([vx, vy, vh], idx) => {
+      for (let i = 0; i < vh; i++) {
+        const sway = Math.round(Math.sin(i * 0.45 + idx) * 0.8);
+        pxRect(ctx, vx + sway, vy + i, 1, 1, i % 3 === 0 ? '#4ade80' : '#16a34a');
+        if (i % 3 === 1) {
+          pxRect(ctx, vx + sway + (idx % 2 === 0 ? 1 : -1), vy + i, 1, 1, '#22c55e');
+        }
+      }
+    });
+    // Crisp shimmering waterline & translucent teal water caustics over the submerged pillars
+    for (let x = 0; x < 96; x++) {
+      const wave = Math.round(Math.sin(x * 0.24) * 0.6);
+      pxRect(ctx, x, waterY + wave, 1, 1, (x % 4 === 0) ? '#ffffff' : '#67e8f9');
+      pxRect(ctx, x, waterY + 1 + wave, 1, 1, 'rgba(165, 243, 252, 0.55)');
+    }
+    // Shimmering underwater turquoise light ribbons
+    [
+      [16, 45, 9], [36, 46, 12], [58, 44, 10], [74, 47, 8],
+      [10, 51, 11], [42, 52, 13], [66, 50, 9], [25, 55, 10], [54, 56, 11]
+    ].forEach(([rx, ry, rw]) => {
+      pxRect(ctx, rx, ry, rw, 1, 'rgba(103, 232, 249, 0.40)');
+    });
+    // Rising underwater air bubbles
+    [[19, 53], [20, 49], [49, 54], [50, 50], [49, 46], [76, 52], [77, 48]].forEach(([bx, by]) => {
+      pxRect(ctx, bx, by, 1, 1, '#e0f2fe');
+    });
+  } else if (sceneId === 'scene-icecave') {
+    // 🧊 Minecraft Ice Cave — Deep Freeze underground cavern: dark stone/slate ceiling with glowing icicles, blocky packed-ice & bright blue-ice walls, glowing ice crystal clusters, snow-dusted stone floor & frosty brittle-ice pool
+    // Deep underground cavern interior backdrop (4x4 blocky deepslate stone texture)
+    for (let y = 0; y < 60; y += 4) {
+      for (let x = 0; x < 96; x += 4) {
+        const alt = (((x >> 2) + (y >> 2)) & 1);
+        pxRect(ctx, x, y, 4, 4, alt ? '#0d1526' : '#111c33');
+        pxRect(ctx, x, y, 4, 1, '#172540');
+        pxRect(ctx, x, y + 3, 4, 1, '#080d18');
+      }
+    }
+    // Distant cavernous depth packed-ice columns in the far background
+    [[30, 8, 8], [58, 10, 8]].forEach(([cx, cy, cw]) => {
+      for (let y = cy; y < 44; y += 4) {
+        for (let x = cx; x < cx + cw; x += 4) {
+          const alt = (((x >> 2) + (y >> 2)) & 1);
+          pxRect(ctx, x, y, 4, 4, alt ? '#172f54' : '#1d3c6a');
+          pxRect(ctx, x + 1, y + 1, 1, 1, '#2563eb');
+          pxRect(ctx, x + 2, y + 2, 1, 1, '#1e40af');
+        }
+      }
+    });
+    // Helper: authentic 4x4 Minecraft block drawers (deepslate, packed ice, bright blue ice)
+    const drawSlateBlock = (bx, by) => {
+      const alt = (((bx >> 2) + (by >> 2)) & 1);
+      pxRect(ctx, bx, by, 4, 4, alt ? '#334155' : '#293548');
+      pxRect(ctx, bx, by, 4, 1, '#475569');
+      pxRect(ctx, bx, by + 3, 4, 1, '#1e293b');
+      pxRect(ctx, bx + 1, by + 2, 2, 1, '#1e293b');
+    };
+    const drawIceBlock = (bx, by, brightBlue) => {
+      if (brightBlue) {
+        // Bright glowing Minecraft Blue Ice block
+        pxRect(ctx, bx, by, 4, 4, '#0ea5e9');
+        pxRect(ctx, bx, by, 4, 1, '#38bdf8');
+        pxRect(ctx, bx, by + 3, 4, 1, '#0284c7');
+        pxRect(ctx, bx + 1, by + 1, 1, 1, '#bae6fd');
+        pxRect(ctx, bx + 2, by + 2, 1, 1, '#67e8f9');
+      } else {
+        // Classic Minecraft Packed Ice block
+        pxRect(ctx, bx, by, 4, 4, '#60a5fa');
+        pxRect(ctx, bx, by, 4, 1, '#93c5fd');
+        pxRect(ctx, bx, by + 3, 4, 1, '#3b82f6');
+        pxRect(ctx, bx + 1, by + 1, 1, 1, '#dbeafe');
+        pxRect(ctx, bx + 2, by + 2, 1, 1, '#e0f2fe');
+      }
+    };
+    // Dark stone/deepslate blocky cave ceiling arching across the top
+    const ceilDepth = [
+      3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+      1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3
+    ]; // height in 4px blocks across 24 columns (96px)
+    for (let col = 0; col < 24; col++) {
+      const h = ceilDepth[col];
+      for (let row = 0; row < h; row++) {
+        drawSlateBlock(col * 4, row * 4);
+      }
+    }
+    // Blocky Packed-Ice & Bright Blue-Ice cavern walls framing left & right
+    const leftWallW = [5, 5, 4, 4, 3, 3, 4, 4, 4, 5, 5, 5]; // blocks wide per 4px row (y=0..48)
+    for (let row = 2; row < 11; row++) {
+      const bw = leftWallW[row] || 3;
+      for (let col = 0; col < bw; col++) {
+        const isBlue = ((col + row) % 3 === 0) || (col === bw - 1 && row % 2 === 0);
+        if (col === 0 && row < 6) {
+          drawSlateBlock(col * 4, row * 4);
+        } else {
+          drawIceBlock(col * 4, row * 4, isBlue);
+        }
+      }
+    }
+    const rightWallW = [5, 5, 4, 4, 3, 3, 3, 4, 4, 5, 5, 5];
+    for (let row = 2; row < 11; row++) {
+      const bw = rightWallW[row] || 3;
+      for (let c = 0; c < bw; c++) {
+        const col = 23 - c;
+        const isBlue = ((col + row) % 3 === 1) || (c === bw - 1 && row % 2 === 1);
+        if (c === 0 && row < 6) {
+          drawSlateBlock(col * 4, row * 4);
+        } else {
+          drawIceBlock(col * 4, row * 4, isBlue);
+        }
+      }
+    }
+    // Glowing icy-white & cyan hanging icicles lining the dark cave ceiling
+    const icicles = [
+      [15, 12, 7], [21, 8, 10], [27, 8, 6], [33, 4, 11], [39, 4, 8],
+      [46, 4, 13], [53, 4, 9], [60, 4, 12], [67, 4, 7], [73, 8, 10], [79, 12, 7]
+    ];
+    icicles.forEach(([ix, iy, len], idx) => {
+      // Soft ethereal cyan glow around prominent icicles
+      if (idx % 2 === 1) {
+        pxCircle(ctx, ix + 1, iy + Math.floor(len * 0.55), 5, 'rgba(34, 211, 238, 0.14)');
+      }
+      // Blocky tapered Minecraft icicle body
+      pxRect(ctx, ix, iy, 3, Math.max(2, Math.floor(len * 0.35)), '#38bdf8');
+      pxRect(ctx, ix + 1, iy, 1, Math.max(2, Math.floor(len * 0.35)), '#e0f2fe');
+      const midY = iy + Math.floor(len * 0.35);
+      const midH = Math.max(2, Math.floor(len * 0.38));
+      pxRect(ctx, ix + 1, midY, 2, midH, '#67e8f9');
+      pxRect(ctx, ix + 1, midY, 1, midH, '#ffffff');
+      // Sharp glowing icy tip
+      const tipY = midY + midH;
+      pxRect(ctx, ix + 1, tipY, 1, Math.max(1, iy + len - tipY), '#e0f2fe');
+      pxRect(ctx, ix + 1, iy + len - 1, 1, 1, '#ffffff');
+    });
+    // Snow-dusted blocky stone cavern floor ledges (plenty of clear room for characters!)
+    // Center back snow-dusted terrace (x = 24..72, y = 40..48)
+    for (let x = 24; x < 72; x += 4) {
+      drawSlateBlock(x, 40);
+      drawSlateBlock(x, 44);
+      // Crisp Minecraft snow-layer cap on top
+      pxRect(ctx, x, 40, 4, 2, '#ffffff');
+      pxRect(ctx, x, 42, 4, 1, (x % 8 === 0) ? '#dbeafe' : '#bae6fd');
+    }
+    // Left & right raised snow-dusted stone floor shelves (x = 0..24 & x = 72..96, y = 44..52)
+    for (let x = 0; x < 24; x += 4) {
+      drawSlateBlock(x, 44);
+      drawSlateBlock(x, 48);
+      pxRect(ctx, x, 44, 4, 2, '#ffffff');
+      pxRect(ctx, x, 46, 4, 1, '#dbeafe');
+    }
+    for (let x = 72; x < 96; x += 4) {
+      drawSlateBlock(x, 44);
+      drawSlateBlock(x, 48);
+      pxRect(ctx, x, 44, 4, 2, '#ffffff');
+      pxRect(ctx, x, 46, 4, 1, '#dbeafe');
+    }
+    // Glowing ice crystal clusters sprouting on cavern shelves
+    const drawCrystalCluster = (cx, baseY) => {
+      pxCircle(ctx, cx, baseY - 5, 6, 'rgba(34, 211, 238, 0.22)');
+      // Left angled spire
+      pxRect(ctx, cx - 4, baseY - 4, 2, 4, '#06b6d4');
+      pxRect(ctx, cx - 5, baseY - 5, 2, 2, '#67e8f9');
+      pxRect(ctx, cx - 5, baseY - 6, 1, 1, '#ffffff');
+      // Tall center crystal spire
+      pxRect(ctx, cx - 1, baseY - 7, 3, 7, '#22d3ee');
+      pxRect(ctx, cx, baseY - 8, 1, 7, '#e0f2fe');
+      pxRect(ctx, cx, baseY - 9, 1, 2, '#ffffff');
+      // Right angled spire
+      pxRect(ctx, cx + 2, baseY - 5, 2, 5, '#0891b2');
+      pxRect(ctx, cx + 3, baseY - 6, 2, 2, '#22d3ee');
+      pxRect(ctx, cx + 4, baseY - 7, 1, 1, '#bae6fd');
+    };
+    drawCrystalCluster(15, 44); // Left shelf crystal cluster
+    drawCrystalCluster(80, 44); // Right shelf crystal cluster
+    // Smaller glowing crystal bud anchored cleanly on upper-left packed-ice ledge (x=12..16, y=24)
+    pxCircle(ctx, 14, 22, 4, 'rgba(103, 232, 249, 0.22)');
+    pxRect(ctx, 12, 21, 2, 3, '#22d3ee');
+    pxRect(ctx, 13, 19, 1, 5, '#ffffff');
+    pxRect(ctx, 14, 22, 2, 2, '#06b6d4');
+    // Frosty frozen aquifer / brittle-ice pool spanning along the bottom (y = 48..60)
+    // Deep icy underground aquifer beneath the brittle ice (preserving stone banks at x<20 & x>=76 on y=48..51)
+    pxRect(ctx, 20, 48, 56, 4, '#0c4a6e');
+    pxRect(ctx, 0, 52, 96, 8, '#0c4a6e');
+    // Blocky frozen brittle-ice panes across the pool surface
+    for (let y = 48; y < 60; y += 4) {
+      for (let x = 0; x < 96; x += 4) {
+        // Keep left/right corners anchored under stone shelves at y=48
+        if (y === 48 && (x < 20 || x >= 76)) continue;
+        const alt = (((x >> 2) + (y >> 2)) & 1);
+        const col = y === 48 ? (alt ? '#38bdf8' : '#7dd3fc') : (y === 52 ? (alt ? '#0ea5e9' : '#38bdf8') : (alt ? '#0284c7' : '#0369a1'));
+        pxRect(ctx, x, y, 4, 4, col);
+        pxRect(ctx, x, y, 4, 1, y < 56 ? '#bae6fd' : '#38bdf8');
+        pxRect(ctx, x + 1, y + 1, 1, 1, y < 56 ? '#e0f2fe' : '#7dd3fc');
+      }
+    }
+    // Crisp brittle-ice fracture cracks & icy shoreline frost rim
+    pxRect(ctx, 20, 48, 56, 1, '#e0f2fe');
+    [
+      [27, 50, 5], [31, 51, 4], [44, 53, 6], [49, 54, 4],
+      [62, 50, 5], [60, 51, 4], [36, 56, 7], [71, 55, 5], [14, 54, 6]
+    ].forEach(([fx, fy, fw]) => {
+      pxRect(ctx, fx, fy, fw, 1, '#e0f2fe');
+      pxRect(ctx, fx + 1, fy + 1, Math.max(2, fw - 2), 1, '#0369a1');
+    });
+    // Subtle glowing cyan reflections of the overhead icicles on the frozen pool
+    [[33, 50, 4], [46, 51, 5], [60, 50, 4], [15, 53, 4], [80, 53, 4]].forEach(([rx, ry, rw]) => {
+      pxRect(ctx, rx, ry, rw, 2, 'rgba(165, 243, 252, 0.35)');
+    });
+    // Tiny floating chilly frost sparkles in the cavern air
+    [[26, 26], [42, 22], [54, 28], [67, 24], [38, 34], [61, 35], [22, 37], [74, 36]].forEach(([sx, sy], i) => {
+      pxRect(ctx, sx, sy, 1, 1, i % 2 === 0 ? '#ffffff' : '#67e8f9');
     });
   }
 

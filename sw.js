@@ -1,4 +1,4 @@
-const CACHE = 'pixel-paint-v10';
+const CACHE = 'pixel-paint-v11';
 const ASSETS = [
   './',
   './index.html',
